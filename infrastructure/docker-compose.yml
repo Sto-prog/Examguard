@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: examguard-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: examguard
+      POSTGRES_USER: examguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_this_db_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - examguard-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U examguard -d examguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    container_name: examguard-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - examguard-redis:/data
+    command: ["redis-server", "--appendonly", "yes"]
+
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: examguard-livekit
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml", "--bind", "0.0.0.0"]
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+    ports:
+      - "7880:7880"
+      - "7881:7881"
+      - "50000-50100:50000-50100/udp"
+
+volumes:
+  examguard-postgres:
+  examguard-redis:

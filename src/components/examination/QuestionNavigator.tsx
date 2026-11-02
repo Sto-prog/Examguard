@@ -1,0 +1,3 @@
+export default function QuestionNavigator({ total, current, answered, onSelect }: { total: number; current: number; answered: Set<number>; onSelect: (index: number) => void }) {
+  return <div className="question-navigator"><span>QUESTIONS</span><div>{Array.from({ length: total }, (_, index) => <button key={index} className={`question-number ${current === index ? 'question-current' : ''} ${answered.has(index) ? 'question-answered' : ''}`} onClick={() => onSelect(index)} aria-label={`Go to question ${index + 1}`}>{index + 1}</button>)}</div><small>{answered.size} of {total} answered</small></div>;
+}
