@@ -2,9 +2,28 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <script>
+      (() => {
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('examguard-theme');
+          theme = saved === 'dark' || saved === 'light'
+            ? saved
+            : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        } catch {
+          theme = 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#080b12' : '#f5f6fb');
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/examguard-mark.svg" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="ExamGuard — the institutional examination and assessment portal." />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ExamGuard AI Proctoring Landing Page</title>
+    <title>ExamGuard | Institutional Examination Portal</title>
   </head>
   <body>
     <div id="root"></div>

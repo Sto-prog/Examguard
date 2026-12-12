@@ -1,24 +1,67 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { syncStudentProgression } from '../utils/studentProgression';
 
 @Injectable()
 export class StudentsService {
   constructor(private readonly prisma: PrismaService) {}
 
   private async profile(userId: string) {
-    const profile = await this.prisma.studentProfile.findUnique({ where: { userId }, include: { programme: true } });
+    const synced = await syncStudentProgression(this.prisma, userId);
+    const profile = await this.prisma.studentProfile.findUnique({
+      where: { userId },
+      include: { programme: true },
+    });
     if (!profile) throw new NotFoundException('Student profile not found.');
-    return profile;
+    return {
+      ...profile,
+      activeSemesterId: synced?.semesterId ?? null,
+    };
   }
 
   async dashboard(userId: string) {
     const profile = await this.profile(userId);
+    const semesterScope = profile.activeSemesterId ? { semesterId: profile.activeSemesterId } : {};
+
     const [units, exams] = await Promise.all([
-      this.prisma.studentUnitEnrollment.count({ where: { studentId: profile.id, status: 'CONFIRMED' } }),
+      this.prisma.studentUnitEnrollment.count({
+        where: {
+          studentId: profile.id,
+          status: 'CONFIRMED',
+          programmeUnit: {
+            programmeId: profile.programmeId,
+            yearOfStudy: profile.yearOfStudy,
+            ...semesterScope,
+          },
+        },
+      }),
       this.prisma.exam.findMany({
-        where: { programmes: { some: { programmeId: profile.programmeId } }, unit: { programmeUnits: { some: { programmeId: profile.programmeId, yearOfStudy: profile.yearOfStudy, enrollments: { some: { studentId: profile.id, status: 'CONFIRMED' } } } } }, status: { in: ['SCHEDULED', 'RELEASED'] }, endsAt: { gte: new Date() } },
-        orderBy: { startsAt: 'asc' }, take: 5,
-        select: { id: true, title: true, status: true, startsAt: true, endsAt: true, durationMinutes: true, unit: { select: { code: true, name: true } } },
+        where: {
+          programmes: { some: { programmeId: profile.programmeId } },
+          unit: {
+            programmeUnits: {
+              some: {
+                programmeId: profile.programmeId,
+                yearOfStudy: profile.yearOfStudy,
+                ...semesterScope,
+                enrollments: { some: { studentId: profile.id, status: 'CONFIRMED' } },
+              },
+            },
+          },
+          status: { in: ['SCHEDULED', 'RELEASED'] },
+          endsAt: { gte: new Date() },
+        },
+        orderBy: { startsAt: 'asc' },
+        take: 5,
+        select: {
+          id: true,
+          title: true,
+          status: true,
+          startsAt: true,
+          endsAt: true,
+          durationMinutes: true,
+          unit: { select: { code: true, name: true } },
+        },
       }),
     ]);
     return { profile, confirmedUnitCount: units, upcomingExams: exams };
@@ -26,9 +69,19 @@ export class StudentsService {
 
   async myUnits(userId: string) {
     const profile = await this.profile(userId);
+    const semesterScope = profile.activeSemesterId ? { semesterId: profile.activeSemesterId } : {};
+
     const rows = await this.prisma.programmeUnit.findMany({
-      where: { programmeId: profile.programmeId, yearOfStudy: profile.yearOfStudy },
-      include: { unit: { select: { id: true, code: true, name: true, description: true } }, semester: { select: { id: true, name: true } }, enrollments: { where: { studentId: profile.id }, select: { id: true, status: true } } },
+      where: {
+        programmeId: profile.programmeId,
+        yearOfStudy: profile.yearOfStudy,
+        ...semesterScope,
+      },
+      include: {
+        unit: { select: { id: true, code: true, name: true, description: true } },
+        semester: { select: { id: true, name: true } },
+        enrollments: { where: { studentId: profile.id }, select: { id: true, status: true } },
+      },
       orderBy: { unit: { code: 'asc' } },
     });
     return rows.map((row) => ({
@@ -41,14 +94,29 @@ export class StudentsService {
 
   async confirmUnits(userId: string, programmeUnitIds: string[]) {
     const profile = await this.profile(userId);
+    const semesterScope = profile.activeSemesterId ? { semesterId: profile.activeSemesterId } : {};
     const uniqueIds = [...new Set(programmeUnitIds)];
+
     const valid = await this.prisma.programmeUnit.findMany({
-      where: { id: { in: uniqueIds }, programmeId: profile.programmeId, yearOfStudy: profile.yearOfStudy },
+      where: {
+        id: { in: uniqueIds },
+        programmeId: profile.programmeId,
+        yearOfStudy: profile.yearOfStudy,
+        ...semesterScope,
+      },
       select: { id: true },
     });
-    if (valid.length !== uniqueIds.length) throw new ForbiddenException('One or more selected units are not part of your registered programme and year.');
+    if (valid.length !== uniqueIds.length) {
+      throw new ForbiddenException(
+        'One or more selected units are not part of your registered programme, year, and current semester.',
+      );
+    }
+
     await this.prisma.$transaction(async (tx) => {
-      await tx.studentUnitEnrollment.updateMany({ where: { studentId: profile.id, programmeUnitId: { notIn: uniqueIds } }, data: { status: 'REJECTED' } });
+      await tx.studentUnitEnrollment.updateMany({
+        where: { studentId: profile.id, programmeUnitId: { notIn: uniqueIds } },
+        data: { status: 'REJECTED' },
+      });
       for (const id of uniqueIds) {
         await tx.studentUnitEnrollment.upsert({
           where: { studentId_programmeUnitId: { studentId: profile.id, programmeUnitId: id } },
@@ -56,17 +124,41 @@ export class StudentsService {
           create: { studentId: profile.id, programmeUnitId: id, status: 'CONFIRMED', confirmedAt: new Date() },
         });
       }
-      await tx.studentProfile.update({ where: { id: profile.id }, data: { unitConfirmationCompletedAt: new Date() } });
+      await tx.studentProfile.update({
+        where: { id: profile.id },
+        data: { unitConfirmationCompletedAt: new Date() },
+      });
     });
     return this.myUnits(userId);
   }
 
   async myExams(userId: string) {
     const profile = await this.profile(userId);
+    const semesterScope = profile.activeSemesterId ? { semesterId: profile.activeSemesterId } : {};
     const now = new Date();
+
     const exams = await this.prisma.exam.findMany({
-      where: { programmes: { some: { programmeId: profile.programmeId } }, unit: { programmeUnits: { some: { programmeId: profile.programmeId, yearOfStudy: profile.yearOfStudy, enrollments: { some: { studentId: profile.id, status: 'CONFIRMED' } } } } }, status: { in: ['SCHEDULED', 'RELEASED', 'COMPLETED'] } },
-      include: { unit: { select: { id: true, code: true, name: true } }, attempts: { where: { studentId: profile.id }, select: { id: true, status: true, startedAt: true, submittedAt: true } } },
+      where: {
+        programmes: { some: { programmeId: profile.programmeId } },
+        unit: {
+          programmeUnits: {
+            some: {
+              programmeId: profile.programmeId,
+              yearOfStudy: profile.yearOfStudy,
+              ...semesterScope,
+              enrollments: { some: { studentId: profile.id, status: 'CONFIRMED' } },
+            },
+          },
+        },
+        status: { in: ['SCHEDULED', 'RELEASED', 'COMPLETED', 'CANCELLED'] },
+      },
+      include: {
+        unit: { select: { id: true, code: true, name: true } },
+        attempts: {
+          where: { studentId: profile.id },
+          select: { id: true, status: true, startedAt: true, submittedAt: true },
+        },
+      },
       orderBy: { startsAt: 'asc' },
     });
     return exams.map((exam) => {
@@ -74,9 +166,68 @@ export class StudentsService {
       let displayStatus = 'UPCOMING';
       if (attempt?.status === 'SUBMITTED' || attempt?.status === 'AUTO_SUBMITTED') displayStatus = 'COMPLETED';
       else if (attempt?.status === 'TERMINATED' || attempt?.status === 'UNDER_REVIEW') displayStatus = 'UNDER_REVIEW';
+      else if (exam.status === 'CANCELLED') displayStatus = 'CANCELLED';
       else if (exam.status === 'RELEASED' && now >= exam.startsAt && now <= exam.endsAt) displayStatus = 'ONGOING';
       else if (now > exam.endsAt) displayStatus = 'NOT_SAT';
-      return { id: exam.id, title: exam.title, unit: exam.unit, startsAt: exam.startsAt, endsAt: exam.endsAt, durationMinutes: exam.durationMinutes, status: exam.status, displayStatus, attempt };
+      return {
+        id: exam.id,
+        title: exam.title,
+        unit: exam.unit,
+        startsAt: exam.startsAt,
+        endsAt: exam.endsAt,
+        durationMinutes: exam.durationMinutes,
+        status: exam.status,
+        displayStatus,
+        attempt,
+      };
+    });
+  }
+
+  async myResults(userId: string) {
+    const profile = await this.profile(userId);
+    const attempts = await this.prisma.examAttempt.findMany({
+      where: {
+        studentId: profile.id,
+        status: { in: ['SUBMITTED', 'AUTO_SUBMITTED', 'TERMINATED', 'UNDER_REVIEW'] },
+      },
+      include: {
+        exam: {
+          include: {
+            unit: { select: { id: true, code: true, name: true } },
+            questions: { select: { id: true, marks: true, type: true } },
+          },
+        },
+        answers: { select: { questionId: true, awardedMarks: true } },
+      },
+      orderBy: [{ submittedAt: 'desc' }, { startedAt: 'desc' }],
+    });
+
+    return attempts.map((attempt) => {
+      const maximumMarks = attempt.exam.questions.reduce((sum, question) => sum + Number(question.marks), 0);
+      const writtenQuestionIds = attempt.exam.questions
+        .filter((question) => question.type === 'TEXT')
+        .map((question) => question.id);
+      const answerByQuestion = new Map(attempt.answers.map((answer) => [answer.questionId, answer]));
+      const pendingWritten = writtenQuestionIds.filter(
+        (questionId) => answerByQuestion.get(questionId)?.awardedMarks == null,
+      ).length;
+      const resultPublished = attempt.markedAt !== null && attempt.totalMarks !== null && pendingWritten === 0;
+      const score = resultPublished ? Number(attempt.totalMarks) : null;
+      return {
+        attemptId: attempt.id,
+        examId: attempt.exam.id,
+        examTitle: attempt.exam.title,
+        unit: attempt.exam.unit,
+        status: attempt.status,
+        submittedAt: attempt.submittedAt,
+        markedAt: attempt.markedAt,
+        resultPublished,
+        markingStatus: resultPublished ? 'PUBLISHED' : pendingWritten > 0 ? 'PENDING_MARKING' : 'PROCESSING',
+        totalMarks: score,
+        maximumMarks,
+        percentage: score !== null && maximumMarks > 0 ? Math.round((score / maximumMarks) * 10000) / 100 : null,
+        pendingWrittenQuestions: pendingWritten,
+      };
     });
   }
 }

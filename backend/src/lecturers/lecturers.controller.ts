@@ -14,4 +14,5 @@ export class LecturersController {
   constructor(private readonly lecturers: LecturersService) {}
   @Get('me/dashboard') dashboard(@CurrentUser() user: AuthenticatedUser) { return this.lecturers.dashboard(user.id); }
   @Get('me/assignments') assignments(@CurrentUser() user: AuthenticatedUser) { return this.lecturers.myAssignments(user.id); }
+  @Get('me/units') units(@CurrentUser() user: AuthenticatedUser) { return this.lecturers.myUnits(user.id); }
 }

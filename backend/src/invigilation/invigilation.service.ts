@@ -4,6 +4,7 @@ import { Role } from '@prisma/client';
 import { AccessToken, RoomServiceClient } from 'livekit-server-sdk';
 import { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface';
 import { PrismaService } from '../prisma/prisma.service';
+import { autoGradeObjectiveAttempt } from '../common/auto-grading';
 
 @Injectable()
 export class InvigilationService {
@@ -15,7 +16,7 @@ export class InvigilationService {
     this.roomService = url && key && secret ? new RoomServiceClient(url.replace(/^ws/, 'http'), key, secret) : null;
   }
 
-  async token(user: AuthenticatedUser, examId: string) {
+  async token(user: AuthenticatedUser, examId: string, requestOrigin?: string) {
     const exam = await this.prisma.exam.findFirst({ where: { id: examId, institutionId: user.institutionId }, include: { assignments: { include: { lecturer: true } } } });
     if (!exam) throw new NotFoundException('Examination not found.');
     let participantRole: 'lecturer' | 'student';
@@ -33,6 +34,33 @@ export class InvigilationService {
     }
 
     const livekitUrl = this.config.get<string>('LIVEKIT_URL');
+    let originClientUrl = '';
+    if (requestOrigin) {
+      try {
+        const frontend = new URL(requestOrigin);
+        const websocketProtocol = frontend.protocol === 'https:' ? 'wss:' : 'ws:';
+        originClientUrl = `${websocketProtocol}//${frontend.host}`;
+      } catch { /* Fall back to configured LiveKit browser URL. */ }
+    }
+    // Prefer an explicit browser URL during localhost development. This lets
+    // a local browser connect straight to localhost:7880 instead of routing
+    // LiveKit WebSockets through Vite (which can log noisy writeAfterFIN errors
+    // when a room disconnects). Leave LIVEKIT_CLIENT_URL empty for same-origin
+    // proxying when testing from other devices or behind HTTPS in production.
+    const configuredClientUrl = this.config.get<string>('LIVEKIT_CLIENT_URL')?.trim();
+    const isLocalhostBrowser = Boolean(requestOrigin && (() => {
+      try {
+        const hostname = new URL(requestOrigin).hostname.toLowerCase();
+        return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+      } catch { return false; }
+    })());
+    const localDirectUrl = isLocalhostBrowser
+      ? (requestOrigin && new URL(requestOrigin).hostname === '127.0.0.1' ? 'ws://127.0.0.1:7880' : 'ws://localhost:7880')
+      : '';
+    const clientUrl = configuredClientUrl || localDirectUrl || originClientUrl || livekitUrl || '';
+    if (configuredClientUrl) console.info(`LiveKit browser signaling will use configured client URL: ${configuredClientUrl}`);
+    else if (localDirectUrl) console.info(`LiveKit browser signaling will connect directly to the local server: ${localDirectUrl}`);
+    else if (originClientUrl) console.info(`LiveKit browser signaling will use the same-origin WebSocket proxy: ${originClientUrl}`);
     const apiKey = this.config.get<string>('LIVEKIT_API_KEY');
     const apiSecret = this.config.get<string>('LIVEKIT_API_SECRET');
     if (!livekitUrl || !apiKey || !apiSecret) throw new ServiceUnavailableException('Live video service has not been configured.');
@@ -56,7 +84,7 @@ export class InvigilationService {
       canSubscribe: true,
       canPublishData: true,
     });
-    return { url: livekitUrl, token: await access.toJwt(), roomName, identity: user.id, role: participantRole };
+    return { url: clientUrl, token: await access.toJwt(), roomName, identity: user.id, role: participantRole };
   }
 
   async participants(user: AuthenticatedUser, examId: string) {
@@ -105,6 +133,96 @@ export class InvigilationService {
       return updated;
     });
     return { id: result.id, status: result.status, terminatedAt: result.terminatedAt };
+  }
+
+  async terminateExam(user: AuthenticatedUser, examId: string, reason: string) {
+    const exam = await this.assignedExam(user, examId);
+    if (exam.status === 'CANCELLED' || exam.status === 'COMPLETED') {
+      throw new ForbiddenException('This examination has already ended.');
+    }
+    const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
+    if (!lecturer) throw new NotFoundException('Lecturer profile not found.');
+
+    const programmeRows = await this.prisma.examProgramme.findMany({ where: { examId: exam.id }, select: { programmeId: true } });
+    const programmeUnits = programmeRows.length ? await this.prisma.programmeUnit.findMany({
+      where: { unitId: exam.unitId, programmeId: { in: programmeRows.map((row) => row.programmeId) } },
+      select: { id: true },
+    }) : [];
+    const enrollments = programmeUnits.length ? await this.prisma.studentUnitEnrollment.findMany({
+      where: { programmeUnitId: { in: programmeUnits.map((row) => row.id) }, status: 'CONFIRMED' },
+      select: { student: { select: { userId: true } } },
+    }) : [];
+    const studentUserIds = [...new Set(enrollments.map((row) => row.student.userId))];
+    const now = new Date();
+    const roomName = `exam-${exam.id}`;
+
+    const activeAttemptIds = await this.prisma.$transaction(async (tx) => {
+      const changed = await tx.exam.updateMany({
+        where: { id: exam.id, status: { in: ['SCHEDULED', 'RELEASED'] } },
+        data: { status: 'CANCELLED' },
+      });
+      if (changed.count !== 1) throw new ForbiddenException('This examination has already ended or is no longer available.');
+
+      const activeAttempts = await tx.examAttempt.findMany({
+        where: { examId: exam.id, status: 'IN_PROGRESS' },
+        select: { id: true },
+      });
+      await tx.examAttempt.updateMany({
+        where: { examId: exam.id, status: 'IN_PROGRESS' },
+        data: { status: 'TERMINATED', terminatedAt: now, submittedAt: now },
+      });
+      await tx.examRoomSession.updateMany({ where: { examId: exam.id }, data: { isOpen: false, closedAt: now } });
+      if (activeAttempts.length) {
+        await tx.invigilationAction.createMany({
+          data: activeAttempts.map((attempt) => ({
+            attemptId: attempt.id,
+            lecturerId: lecturer.id,
+            action: 'TERMINATE_EXAM',
+            reason: reason.trim(),
+            metadata: { examId: exam.id },
+          })),
+        });
+      }
+      if (studentUserIds.length) {
+        await tx.notification.createMany({
+          data: studentUserIds.map((studentUserId) => ({
+            userId: studentUserId,
+            type: 'EXAM_TERMINATED',
+            entityType: 'Examination',
+            entityId: exam.id,
+            metadata: { examId: exam.id },
+            title: 'Examination terminated',
+            message: `${exam.title} has been ended by the lecturer. Reason: ${reason.trim()}`,
+          })),
+        });
+      }
+      return activeAttempts.map((attempt) => attempt.id);
+    });
+
+    // Grade objective answers that were already saved. Any written questions
+    // remain unmarked and are shown as pending in the student's results area.
+    for (const attemptId of activeAttemptIds) await autoGradeObjectiveAttempt(this.prisma, attemptId);
+
+    let roomClosed = false;
+    if (this.roomService) {
+      try {
+        await this.roomService.deleteRoom(roomName);
+        roomClosed = true;
+      } catch (error) {
+        // The database remains authoritative if a room was never created or
+        // the SFU is temporarily unavailable.
+        console.warn(`Unable to delete LiveKit room ${roomName}:`, error);
+      }
+    }
+
+    return {
+      examId: exam.id,
+      status: 'CANCELLED',
+      terminatedAttempts: activeAttemptIds.length,
+      notifiedStudents: studentUserIds.length,
+      roomClosed,
+      terminatedAt: now,
+    };
   }
 
   async muteParticipant(user: AuthenticatedUser, examId: string, identity: string, muted: boolean) {

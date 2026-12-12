@@ -40,7 +40,7 @@ export default function TechDeepDive() {
                 className="w-full text-left px-6 py-4 flex items-center justify-between hover:bg-white/5 transition-colors"
               >
                 <span className="font-semibold text-sm text-white">{item.q}</span>
-                <span className="text-white/40 font-mono text-xl ml-4 flex-shrink-0">
+                <span className="text-white/45 font-semibold text-xl ml-4 flex-shrink-0">
                   {openFaq === i ? "−" : "+"}
                 </span>
               </button>

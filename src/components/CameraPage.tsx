@@ -170,10 +170,27 @@ export default function CameraPage() {
         setIsModelLoading(true);
         await tf.ready();
         setBlazeFaceModel(await blazeface.load());
-        try { setFaceMeshModel(await faceLandmarksDetection.load(faceLandmarksDetection.SupportedPackages.mediapipeFacemesh, { maxFaces: 1 })); }
-        catch (e) { console.warn('FaceMesh unavailable:', e); }
-        try { setObjectDetectionModel(await cocoSsd.load()); }
-        catch (e) { console.warn('COCO-SSD unavailable:', e); }
+        try {
+  const faceMeshDetector = await faceLandmarksDetection.createDetector(
+    faceLandmarksDetection.SupportedModels.MediaPipeFaceMesh,
+    {
+      runtime: 'tfjs',
+      maxFaces: 1,
+      refineLandmarks: true,
+    }
+  );
+
+  try {
+  const objectModel = await cocoSsd.load();
+  setObjectDetectionModel(objectModel);
+} catch (e) {
+  console.warn('COCO-SSD unavailable:', e);
+}
+
+  setFaceMeshModel(faceMeshDetector);
+} catch (e) {
+  console.warn('FaceMesh unavailable:', e);
+}
         setIsModelLoading(false);
       } catch (error) {
         console.error('Model load error:', error);
@@ -435,9 +452,18 @@ export default function CameraPage() {
     try {
       let isLookingAway = false;
       if (faceMeshModel) {
-        const preds = await faceMeshModel.estimateFaces({ input: videoRef.current, returnTensors: false, flipHorizontal: false });
-        if (preds.length > 0) {
-          const mesh = preds[0].scaledMesh ?? preds[0].mesh;
+        const preds = await faceMeshModel.estimateFaces(
+  videoRef.current,
+  { flipHorizontal: false }
+);
+
+if (preds.length > 0) {
+  const mesh: number[][] | undefined = preds[0].keypoints?.map(
+    (keypoint: { x: number; y: number }) => [
+      keypoint.x,
+      keypoint.y
+    ]
+  );
           if (mesh && mesh.length > 477) {
             const pt = (i: number): [number,number] => [mesh[i][0], mesh[i][1]];
             const li=pt(468),lo=pt(33),lin=pt(133),ri=pt(473),ro=pt(263),rin=pt(362);

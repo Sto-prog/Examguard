@@ -13,12 +13,18 @@ import { ProctoringModule } from './proctoring/proctoring.module';
 import { InvigilationModule } from './invigilation/invigilation.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ReportsModule } from './reports/reports.module';
+import { CODModule } from './cod/cod.module';
+import { SupportModule } from './support/support.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { SecurityModule } from './security/security.module';
+import { MailModule } from './mail/mail.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     PrismaModule,
+    SecurityModule,
+    MailModule,
     AuthModule,
     UsersModule,
     InstitutionsModule,
@@ -32,6 +38,8 @@ import { PrismaModule } from './prisma/prisma.module';
     InvigilationModule,
     NotificationsModule,
     ReportsModule,
+    CODModule,
+    SupportModule,
   ],
 })
 export class AppModule {}

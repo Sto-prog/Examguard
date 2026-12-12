@@ -11,12 +11,19 @@ enum Role {
   STUDENT
   LECTURER
   ADMIN
+  COD
 }
 
 enum AccountStatus {
   ACTIVE
   PENDING
   SUSPENDED
+  REJECTED
+}
+
+enum StudentLeadershipRole {
+  CLASS_REP
+  CLASS_REP_ASSISTANT
 }
 
 enum EnrollmentStatus {
@@ -85,6 +92,8 @@ model School {
   institution   Institution @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   programmes    Programme[]
   students      StudentProfile[]
+  lecturerProfiles LecturerProfile[]
+  codProfiles   CODProfile[]
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
@@ -163,6 +172,9 @@ model ProgrammeUnit {
   unit          Unit          @relation(fields: [unitId], references: [id], onDelete: Cascade)
   semester      Semester?     @relation(fields: [semesterId], references: [id], onDelete: SetNull)
   enrollments   StudentUnitEnrollment[]
+  lecturerAssignment ProgrammeUnitLecturer?
+  questionBankItems QuestionBankItem[]
+  exams Exam[]
 
   @@unique([programmeId, unitId, yearOfStudy])
   @@index([programmeId, yearOfStudy])
@@ -174,18 +186,33 @@ model User {
   email         String        @unique
   fullName      String
   passwordHash  String
+  phoneNumber   String?
+  rejectionReason String?
+  emailVerifiedAt DateTime?
+  passwordChangedAt DateTime?
+  tokenVersion  Int           @default(0)
+  profilePictureUrl String?
   role          Role
   status        AccountStatus @default(ACTIVE)
   institution   Institution   @relation(fields: [institutionId], references: [id], onDelete: Restrict)
   student       StudentProfile?
   lecturer      LecturerProfile?
+  cod           CODProfile?
   createdExams  Exam[]        @relation("ExamCreator")
   notifications Notification[]
   auditLogs     AuditLog[]
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens PasswordResetToken[]
+  markedAttempts ExamAttempt[] @relation("AttemptMarker")
+  accountReviewsReceived AccountReview[] @relation("ReviewedAccount")
+  accountReviewsGiven AccountReview[] @relation("AccountReviewer")
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
   @@index([institutionId, role, status])
+  submittedSupportTickets SupportTicket[]        @relation("SupportTicketRequester")
+  assignedSupportTickets  SupportTicket[]        @relation("SupportTicketAssignee")
+  supportTicketMessages   SupportTicketMessage[] @relation("SupportTicketMessageSender")
 }
 
 model StudentProfile {
@@ -195,6 +222,9 @@ model StudentProfile {
   schoolId           String                  @db.Uuid
   programmeId        String                  @db.Uuid
   yearOfStudy        Int
+  academicYear       Int                     @default(2026)
+  semester           Int                     @default(1)
+  leadershipRole     StudentLeadershipRole?
   unitConfirmationCompletedAt DateTime?
   user               User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
   school             School                  @relation(fields: [schoolId], references: [id], onDelete: Restrict)
@@ -211,9 +241,44 @@ model LecturerProfile {
   id          String                 @id @default(uuid()) @db.Uuid
   userId      String                 @unique @db.Uuid
   staffNumber String                 @unique
+  schoolId    String?                @db.Uuid
   user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school      School?                @relation(fields: [schoolId], references: [id], onDelete: SetNull)
   assignments InvigilatorAssignment[]
+  programmeUnitAssignments ProgrammeUnitLecturer[]
+  questionBankItems QuestionBankItem[]
   createdAt   DateTime               @default(now())
+
+  @@index([schoolId])
+}
+
+model CODProfile {
+  id          String                 @id @default(uuid()) @db.Uuid
+  userId      String                 @unique @db.Uuid
+  schoolId    String                 @db.Uuid
+  staffNumber String                 @unique
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  school      School                 @relation(fields: [schoolId], references: [id], onDelete: Restrict)
+  assignments ProgrammeUnitLecturer[] @relation("CODAssignments")
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+
+  @@index([schoolId])
+}
+
+model ProgrammeUnitLecturer {
+  id               String          @id @default(uuid()) @db.Uuid
+  programmeUnitId  String          @unique @db.Uuid
+  lecturerId       String          @db.Uuid
+  assignedByCodId  String          @db.Uuid
+  programmeUnit    ProgrammeUnit   @relation(fields: [programmeUnitId], references: [id], onDelete: Cascade)
+  lecturer         LecturerProfile @relation(fields: [lecturerId], references: [id], onDelete: Restrict)
+  assignedByCod    CODProfile      @relation("CODAssignments", fields: [assignedByCodId], references: [id], onDelete: Restrict)
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([lecturerId])
+  @@index([assignedByCodId])
 }
 
 model StudentUnitEnrollment {
@@ -249,12 +314,43 @@ model Exam {
   programmes      ExamProgramme[]
   assignments     InvigilatorAssignment[]
   attempts        ExamAttempt[]
+  programmeUnitId String?                  @db.Uuid
+  programmeUnit   ProgrammeUnit?            @relation(fields: [programmeUnitId], references: [id], onDelete: Restrict)
   roomSession     ExamRoomSession?
   createdAt       DateTime                @default(now())
   updatedAt       DateTime                @updatedAt
 
   @@index([institutionId, status, startsAt])
   @@index([unitId, startsAt])
+  @@index([programmeUnitId])
+}
+
+model QuestionBankItem {
+  id              String                @id @default(uuid()) @db.Uuid
+  lecturerId      String                @db.Uuid
+  programmeUnitId String                @db.Uuid
+  statement       String
+  type            QuestionType          @default(TEXT)
+  marks           Decimal               @db.Decimal(7, 2)
+  lecturer        LecturerProfile       @relation(fields: [lecturerId], references: [id], onDelete: Cascade)
+  programmeUnit   ProgrammeUnit         @relation(fields: [programmeUnitId], references: [id], onDelete: Cascade)
+  options         QuestionBankOption[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([lecturerId, programmeUnitId])
+  @@index([programmeUnitId, type])
+}
+
+model QuestionBankOption {
+  id         String           @id @default(uuid()) @db.Uuid
+  itemId     String           @db.Uuid
+  text       String
+  isCorrect  Boolean          @default(false)
+  position   Int
+  item       QuestionBankItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@index([itemId, position])
 }
 
 model ExamProgramme {
@@ -269,19 +365,43 @@ model ExamProgramme {
 }
 
 model ExamQuestion {
-  id          String        @id @default(uuid()) @db.Uuid
-  examId      String        @db.Uuid
-  statement   String
-  type        QuestionType  @default(TEXT)
-  marks       Decimal       @db.Decimal(7, 2)
-  position    Int
-  exam        Exam          @relation(fields: [examId], references: [id], onDelete: Cascade)
-  options     QuestionOption[]
-  answers     StudentAnswer[]
-  createdAt   DateTime      @default(now())
+  id               String                @id @default(uuid()) @db.Uuid
+  examId           String                @db.Uuid
+  statement        String
+  encryptedPayload String?
+  payloadIv        String?
+  isEncrypted      Boolean               @default(false)
+  type             QuestionType          @default(TEXT)
+  marks            Decimal               @db.Decimal(7, 2)
+  position         Int
+  exam             Exam                  @relation(fields: [examId], references: [id], onDelete: Cascade)
+  options          QuestionOption[]
+  answers          StudentAnswer[]
+  answerSecret     QuestionAnswerSecret?
+  createdAt        DateTime              @default(now())
 
   @@unique([examId, position])
   @@index([examId])
+}
+
+model QuestionAnswerSecret {
+  id                     String       @id @default(uuid()) @db.Uuid
+  questionId             String       @unique @db.Uuid
+  question               ExamQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  encryptedSecretPayload String
+  secretIv               String
+  updatedAt              DateTime     @updatedAt
+}
+
+model ExamAttemptSecurityState {
+  attemptId     String    @id @db.Uuid
+  studentId     String    @db.Uuid
+  examId        String    @db.Uuid
+  lastSequence  Int       @default(0)
+  keyReleasedAt DateTime?
+  updatedAt     DateTime  @updatedAt
+
+  @@index([examId, studentId])
 }
 
 model QuestionOption {
@@ -313,6 +433,11 @@ model ExamAttempt {
   examId      String          @db.Uuid
   studentId   String          @db.Uuid
   status      AttemptStatus   @default(IN_PROGRESS)
+  questionOrder String[]      @default([])
+  totalMarks  Decimal?        @db.Decimal(8, 2)
+  markedAt    DateTime?
+  markedById  String?         @db.Uuid
+  markedBy    User?           @relation("AttemptMarker", fields: [markedById], references: [id], onDelete: SetNull)
   startedAt   DateTime        @default(now())
   submittedAt DateTime?
   terminatedAt DateTime?
@@ -325,6 +450,7 @@ model ExamAttempt {
 
   @@unique([examId, studentId])
   @@index([examId, status])
+  @@index([markedById])
 }
 
 model StudentAnswer {
@@ -333,6 +459,8 @@ model StudentAnswer {
   questionId        String       @db.Uuid
   answerText        String?
   selectedOptionIds String[]     @default([])
+  awardedMarks      Decimal?     @db.Decimal(7, 2)
+  feedback          String?
   savedAt           DateTime     @updatedAt
   attempt           ExamAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
   question          ExamQuestion @relation(fields: [questionId], references: [id], onDelete: Restrict)
@@ -378,16 +506,45 @@ model ExamRoomSession {
   exam        Exam     @relation(fields: [examId], references: [id], onDelete: Cascade)
 }
 
+model AccountReview {
+  id               String       @id @default(uuid()) @db.Uuid
+  userId           String       @db.Uuid
+  reviewerId       String       @db.Uuid
+  status           AccountStatus
+  reason           String?
+  academicYear     Int?
+  semester         Int?
+  yearOfStudy      Int?
+  schoolName       String?
+  programmeName    String?
+  academicYearName String?
+  semesterName     String?
+  semesterStartsAt DateTime?
+  semesterEndsAt   DateTime?
+  createdAt        DateTime     @default(now())
+  reviewedUser     User         @relation("ReviewedAccount", fields: [userId], references: [id], onDelete: Cascade)
+  reviewer         User         @relation("AccountReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([reviewerId, createdAt])
+}
+
 model Notification {
-  id        String   @id @default(uuid()) @db.Uuid
-  userId    String   @db.Uuid
-  title     String
-  message   String
-  readAt    DateTime?
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  type       String?
+  entityType String?
+  entityId   String?
+  messageId  String?
+  metadata   Json?
+  title      String
+  message    String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, readAt, createdAt])
+  @@index([userId, entityType, entityId])
 }
 
 model AuditLog {
@@ -403,4 +560,110 @@ model AuditLog {
 
   @@index([entityType, entityId, createdAt])
   @@index([userId, createdAt])
+}
+
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  tokenHash String   @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt, expiresAt])
+}
+
+model PasswordResetToken {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  usedAt      DateTime?
+  requestedIp String?
+  createdAt   DateTime  @default(now())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, usedAt, expiresAt])
+}
+
+
+enum SupportDestination {
+  EXAMGUARD_PLATFORM_SUPPORT
+  ACADEMIC_QUALITY_MUST
+}
+
+enum SupportCategory {
+  LOGIN_ACCOUNT_ACCESS
+  CAMERA_MICROPHONE
+  EXAM_INTERRUPTION
+  SUBMISSION_FAILURE
+  PLATFORM_BUG
+  TECHNICAL_ASSISTANCE
+  EXAM_FAIRNESS
+  LECTURER_CONDUCT
+  MARKING_DISPUTE
+  ACADEMIC_PROCEDURE
+  EXAM_ADMINISTRATION
+  ACADEMIC_FEEDBACK
+}
+
+enum SupportTicketStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum SupportTicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+model SupportTicket {
+  id              String                 @id @default(uuid()) @db.Uuid
+  referenceNumber String                 @unique
+  subject         String
+  description     String
+  category        SupportCategory
+  destination     SupportDestination
+  status          SupportTicketStatus    @default(OPEN)
+  priority        SupportTicketPriority  @default(NORMAL)
+  examReference   String?
+  requesterId     String                 @db.Uuid
+  requesterRole   Role
+  institutionId   String?                @db.Uuid
+  schoolName      String?
+  assignedToId    String?                @db.Uuid
+  resolvedAt      DateTime?
+  closedAt        DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  requester       User                   @relation("SupportTicketRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  assignedTo      User?                  @relation("SupportTicketAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  messages        SupportTicketMessage[]
+
+  @@index([requesterId, createdAt])
+  @@index([destination, status, createdAt])
+  @@index([institutionId, destination, status])
+  @@index([schoolName, destination, status])
+}
+
+model SupportTicketMessage {
+  id          String        @id @default(uuid()) @db.Uuid
+  ticketId    String        @db.Uuid
+  senderId    String        @db.Uuid
+  senderRole  Role
+  isStaffNote Boolean       @default(false)
+  body        String
+  createdAt   DateTime      @default(now())
+
+  ticket      SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  sender      User          @relation("SupportTicketMessageSender", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
 }

@@ -1,0 +1,13 @@
+ExamGuard backend TypeScript build fixes
+
+Overlay these three files at the project root:
+- backend/src/auth/auth.service.ts
+- backend/src/users/users.service.ts
+- backend/src/examinations/examinations.service.ts
+
+Fixes:
+1. Explicitly type the login user as Prisma User | null.
+2. Use a literal ACTIVE | SUSPENDED parameter union for admin status updates.
+3. Replace Array.includes tuple inference with explicit ExamStatus comparisons.
+
+No database migration or data reset is required.

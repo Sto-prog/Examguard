@@ -1,0 +1,95 @@
+// Reference Prisma Models for MUST Courses, Units, Lecturer Allocations, Sat Exams & Marks
+// Only add any models below that do not already exist in your prisma/schema.prisma
+
+model Course {
+  id             String   @id @default(cuid())
+  code           String   @unique // e.g. CT206
+  name           String   // e.g. BSc Computer Security and Forensics
+  department     String
+  school         String   @default("School of Computing and Informatics")
+  durationYears  Int      @default(4)
+  totalSemesters Int      @default(8)
+  codEmail       String
+  units          Unit[]
+  createdAt      DateTime @default(now())
+}
+
+model Unit {
+  id                 String           @id @default(cuid())
+  code               String           @unique // e.g. CCF 3101
+  title              String
+  courseCode         String
+  course             Course           @relation(fields: [courseCode], references: [code])
+  year               Int              // 1..4
+  semester           Int              // 1..2
+  stage              Int              // 1..8 (Year 1 Sem 1 .. Year 4 Sem 2)
+  creditHours        Int              @default(3)
+  lecturerEmail      String
+  assignedByCodEmail String
+  allocations        UnitAllocation[]
+  examinations       Examination[]
+  createdAt          DateTime         @default(now())
+}
+
+model UnitAllocation {
+  id                 String   @id @default(cuid())
+  unitId             String
+  unit               Unit     @relation(fields: [unitId], references: [id])
+  unitCode           String
+  courseCode         String
+  year               Int
+  semester           Int
+  stage              Int
+  academicYear       String
+  lecturerEmail      String
+  assignedByCodEmail String
+  status             String   @default("ASSIGNED")
+  createdAt          DateTime @default(now())
+}
+
+model Examination {
+  id                  String     @id @default(cuid())
+  title               String
+  unitId              String
+  unit                Unit       @relation(fields: [unitId], references: [id])
+  unitCode            String
+  courseCode          String
+  year                Int
+  semester            Int
+  stage               Int
+  academicYear        String
+  examDate            DateTime
+  durationMinutes     Int        @default(120)
+  catMaxMarks         Int        @default(30)
+  examMaxMarks        Int        @default(70)
+  totalMaxMarks       Int        @default(100)
+  lecturerEmail       String
+  moderatedByCodEmail String
+  status              String     @default("MARKED")
+  marks               ExamMark[]
+  createdAt           DateTime   @default(now())
+}
+
+model ExamMark {
+  id                 String      @id @default(cuid())
+  examId             String
+  exam               Examination @relation(fields: [examId], references: [id])
+  unitCode           String
+  courseCode         String
+  year               Int
+  semester           Int
+  stage              Int
+  studentRegNumber   String
+  studentEmail       String
+  lecturerEmail      String
+  approvedByCodEmail String
+  catMarks           Float
+  examMarks          Float
+  totalMarks         Float
+  grade              String
+  status             String      @default("MARKED")
+  remarks            String      @default("PASS")
+  createdAt          DateTime    @default(now())
+
+  @@unique([examId, studentEmail])
+}

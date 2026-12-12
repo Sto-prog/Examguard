@@ -2,6 +2,7 @@
 import { GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword } from "firebase/auth";
 import { auth } from "../firebase";
 import { useState } from "react";
+import PasswordInput from './shared/PasswordInput';
 
 interface SignInProps {
   onClose: () => void;
@@ -15,11 +16,11 @@ export default function SignIn({ onClose }: SignInProps) {
 
   const handleGoogleSignIn = async () => {
     const provider = new GoogleAuthProvider();
-    
+
     // Request additional user info including profile picture
     provider.addScope('profile');
     provider.addScope('email');
-    
+
     // Set custom parameters to ensure we get the profile picture
     provider.setCustomParameters({
       prompt: 'select_account'
@@ -31,7 +32,7 @@ export default function SignIn({ onClose }: SignInProps) {
     try {
       const result = await signInWithPopup(auth, provider);
       const user = result.user;
-      
+
       // Log user info for debugging
       console.log("Signed in user:", {
         displayName: user.displayName,
@@ -120,8 +121,7 @@ export default function SignIn({ onClose }: SignInProps) {
             disabled={loading}
             className="w-full px-3 py-2 rounded-md bg-[#142b5b] border border-white/20 focus:outline-none focus:border-[#3b82f6] disabled:opacity-50"
           />
-          <input
-            type="password"
+          <PasswordInput
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}

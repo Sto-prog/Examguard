@@ -6,14 +6,19 @@ export function useExamSession(attemptId: string | null) {
   const [loading, setLoading] = useState(Boolean(attemptId));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
-  const load = useCallback(async () => {
+  const load = useCallback(async (silent = false) => {
     if (!attemptId) return;
-    setLoading(true); setError('');
+    if (!silent) setLoading(true);
+    setError('');
     try { setAttempt(await examService.getAttempt(attemptId)); }
     catch (e) { setError((e as Error).message); }
-    finally { setLoading(false); }
+    finally { if (!silent) setLoading(false); }
   }, [attemptId]);
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+    const interval = window.setInterval(() => { void load(true); }, 5000);
+    return () => window.clearInterval(interval);
+  }, [load]);
   const saveAnswer = useCallback(async (questionId: string, data: { answerText?: string; selectedOptionIds?: string[] }) => {
     if (!attemptId) return;
     setSaving(true);

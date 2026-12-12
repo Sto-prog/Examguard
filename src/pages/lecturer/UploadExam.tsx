@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import AppShell from '../../components/shared/AppShell';
 import { Field } from '../student/Register';
-import { examService, type Catalog, type UnitItem } from '../../services/exams';
+import { examService, type LecturerExamAssignment, type UnitItem } from '../../services/exams';
 
 type OptionDraft = { text: string; isCorrect: boolean };
 type QuestionDraft = { statement: string; type: 'TEXT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE'; marks: number; options: OptionDraft[] };
@@ -11,13 +11,20 @@ const blankQuestion = (): QuestionDraft => ({ statement: '', type: 'TEXT', marks
 
 export default function UploadExam() {
   const [units, setUnits] = useState<UnitItem[]>([]); const [unitId, setUnitId] = useState('');
-  const [catalog, setCatalog] = useState<Catalog>({ schools: [] }); const [programmeIds, setProgrammeIds] = useState<string[]>([]);
+  const [assignments, setAssignments] = useState<LecturerExamAssignment[]>([]); const [optionsLoading, setOptionsLoading] = useState(true);
+  const [programmeIds, setProgrammeIds] = useState<string[]>([]);
   const [title, setTitle] = useState(''); const [instructions, setInstructions] = useState(''); const [duration, setDuration] = useState('120');
   const [startsAt, setStartsAt] = useState(''); const [endsAt, setEndsAt] = useState(''); const [questions, setQuestions] = useState<QuestionDraft[]>([blankQuestion()]);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [success, setSuccess] = useState('');
   const navigate = useNavigate();
-  useEffect(() => { Promise.all([examService.units(), examService.catalog()]).then(([items, academicCatalog]) => { setUnits(items); setUnitId(items[0]?.id ?? ''); setCatalog(academicCatalog); }).catch((e: Error) => setError(e.message)); }, []);
-  const programmes = catalog.schools.flatMap((school) => school.programmes.map((programme) => ({ ...programme, schoolName: school.name })));
+  useEffect(() => { examService.examCreationOptions().then((options) => { setUnits(options.units); setAssignments(options.assignments); setUnitId(options.units[0]?.id ?? ''); }).catch((e: Error) => setError(e.message)).finally(() => setOptionsLoading(false)); }, []);
+  const programmeMap = new Map<string, { id: string; name: string; schoolName: string; years: number[] }>();
+  assignments.filter((item) => item.unit.id === unitId).forEach((item) => {
+    const existing = programmeMap.get(item.programme.id);
+    if (existing) existing.years.push(item.yearOfStudy);
+    else programmeMap.set(item.programme.id, { ...item.programme, years: [item.yearOfStudy] });
+  });
+  const programmes = Array.from(programmeMap.values());
   function updateQuestion(index: number, update: Partial<QuestionDraft>) { setQuestions((current) => current.map((question, i) => i === index ? { ...question, ...update } : question)); }
   function setType(index: number, type: QuestionDraft['type']) { updateQuestion(index, { type, options: type === 'TEXT' ? [] : [{ text: '', isCorrect: false }, { text: '', isCorrect: false }] }); }
   function updateOption(qIndex: number, oIndex: number, update: Partial<OptionDraft>) {
@@ -26,8 +33,8 @@ export default function UploadExam() {
   function addOption(qIndex: number) { updateQuestion(qIndex, { options: [...questions[qIndex].options, { text: '', isCorrect: false }] }); }
   async function submit(event: FormEvent) {
     event.preventDefault(); setError(''); setSuccess('');
-    if (!unitId) { setError('Create academic units before scheduling an examination.'); return; }
-    if (!programmeIds.length) { setError('Select at least one eligible programme for this examination.'); return; }
+    if (!unitId) { setError(units.length ? 'Select a unit assigned to you.' : 'You do not have any teaching allocations yet. Ask your COD to assign at least one programme and unit to you.'); return; }
+    if (!programmeIds.length) { setError('Select at least one programme assigned to you for this unit.'); return; }
     if (!startsAt || !endsAt || new Date(endsAt) <= new Date(startsAt)) { setError('Enter a valid examination start and end time.'); return; }
     if (questions.some((q) => !q.statement.trim() || (q.type !== 'TEXT' && (q.options.length < 2 || q.options.some((o) => !o.text.trim()) || q.options.filter((o) => o.isCorrect).length === 0 || (q.type === 'SINGLE_CHOICE' && q.options.filter((o) => o.isCorrect).length !== 1))))) { setError('Complete each question and mark the correct option(s) for objective questions.'); return; }
     setBusy(true);
@@ -42,8 +49,9 @@ export default function UploadExam() {
     <form className="content-card form-stack" onSubmit={submit}>
       <div className="form-section-title"><h2>Examination details</h2><p>Only students with confirmed enrollment in the selected unit will be eligible.</p></div>
       <Field label="Examination title"><input required minLength={3} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="End of semester examination" /></Field>
-      <Field label="Unit"><select required value={unitId} onChange={(e) => setUnitId(e.target.value)}><option value="">Select unit</option>{units.map((unit) => <option key={unit.id} value={unit.id}>{unit.code} — {unit.name}</option>)}</select></Field>
-      <div className="field"><span>Eligible programmes</span><p className="field-hint">Only students in the selected programmes, with confirmed enrollment in this unit, can access the paper.</p><div className="programme-check-list">{programmes.map((programme) => <label className="answer-option" key={programme.id}><input type="checkbox" checked={programmeIds.includes(programme.id)} onChange={(event) => setProgrammeIds((current) => event.target.checked ? [...current, programme.id] : current.filter((id) => id !== programme.id))} /><span>{programme.schoolName} — {programme.name}</span></label>)}</div>{programmes.length === 0 && <small className="form-error">Create programmes and assign this unit in the administrator dashboard first.</small>}</div>
+      <Field label="Unit"><select required value={unitId} disabled={optionsLoading || units.length === 0} onChange={(e) => { setUnitId(e.target.value); setProgrammeIds([]); }}><option value="">{optionsLoading ? 'Loading your teaching allocations…' : 'Select an assigned unit'}</option>{units.map((unit) => <option key={unit.id} value={unit.id}>{unit.code} — {unit.name}</option>)}</select></Field>
+      {!optionsLoading && units.length === 0 && <div className="notice exam-allocation-notice"><strong>No teaching allocations found.</strong> Your COD must assign you to a programme and unit before you can create an examination.</div>}
+      <div className="field"><span>Eligible programmes</span><p className="field-hint">Only programmes where your COD has allocated this unit to you are listed. Students must also have confirmed enrollment.</p><div className="programme-check-list">{programmes.map((programme) => <label className="answer-option" key={programme.id}><input type="checkbox" checked={programmeIds.includes(programme.id)} onChange={(event) => setProgrammeIds((current) => event.target.checked ? [...current, programme.id] : current.filter((id) => id !== programme.id))} /><span>{programme.schoolName} — {programme.name}<small className="exam-programme-years">Year{programme.years.length > 1 ? 's' : ''} {Array.from(new Set(programme.years)).sort((a, b) => a - b).join(', ')}</small></span></label>)}</div>{!optionsLoading && unitId && programmes.length === 0 && <small className="form-error">Your COD has not allocated this unit to you for any programme.</small>}</div>
       <Field label="Instructions"><textarea rows={3} value={instructions} onChange={(e) => setInstructions(e.target.value)} placeholder="Instructions shown to students before they begin." /></Field>
       <div className="form-row"><Field label="Duration (minutes)"><input type="number" min="1" required value={duration} onChange={(e) => setDuration(e.target.value)} /></Field><Field label="Start date and time"><input type="datetime-local" required value={startsAt} onChange={(e) => setStartsAt(e.target.value)} /></Field><Field label="End date and time"><input type="datetime-local" required value={endsAt} onChange={(e) => setEndsAt(e.target.value)} /></Field></div>
       <div className="form-section-title"><h2>Questions</h2><p>Add questions, marks and options. Correct answers are never sent to student clients.</p></div>
@@ -52,7 +60,7 @@ export default function UploadExam() {
       </section>)}
       <button type="button" className="secondary-button add-question" onClick={() => setQuestions((current) => [...current, blankQuestion()])}><Plus size={17} />Add question</button>
       {error && <p className="form-error">{error}</p>}{success && <p className="form-success">{success}</p>}
-      <div className="form-actions"><button className="primary-button" disabled={busy}>{busy ? 'Saving examination…' : 'Save and schedule examination'}</button></div>
+      <div className="form-actions"><button className="primary-button" disabled={busy || optionsLoading || units.length === 0}>{busy ? 'Saving examination…' : 'Save and schedule examination'}</button></div>
     </form>
   </AppShell>;
 }

@@ -18,4 +18,5 @@ export class StudentsController {
   @Get('me/units') units(@CurrentUser() user: AuthenticatedUser) { return this.students.myUnits(user.id); }
   @Post('me/units/confirm') confirm(@CurrentUser() user: AuthenticatedUser, @Body() dto: ConfirmUnitsDto) { return this.students.confirmUnits(user.id, dto.programmeUnitIds); }
   @Get('me/exams') exams(@CurrentUser() user: AuthenticatedUser) { return this.students.myExams(user.id); }
+  @Get('me/results') results(@CurrentUser() user: AuthenticatedUser) { return this.students.myResults(user.id); }
 }

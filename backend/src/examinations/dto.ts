@@ -1,5 +1,5 @@
 import { Type } from 'class-transformer';
-import { IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsOptional, IsString, IsUUID, Min, MinLength, ValidateNested, MaxLength, ArrayMinSize } from 'class-validator';
+import { IsArray, IsBoolean, IsDateString, IsEnum, IsInt, IsOptional, IsString, IsUUID, Min, MinLength, ValidateNested, MaxLength, ArrayMinSize, IsNumber } from 'class-validator';
 import { QuestionType } from '@prisma/client';
 
 export class CreateOptionDto {
@@ -23,4 +23,15 @@ export class CreateExamDto {
   @IsDateString() startsAt!: string;
   @IsDateString() endsAt!: string;
   @IsArray() @ValidateNested({ each: true }) @Type(() => CreateQuestionDto) questions!: CreateQuestionDto[];
+}
+
+
+export class MarkAnswerDto {
+  @IsUUID() questionId!: string;
+  @Type(() => Number) @IsNumber({ maxDecimalPlaces: 2 }) @Min(0) awardedMarks!: number;
+  @IsOptional() @IsString() @MaxLength(5000) feedback?: string;
+}
+
+export class MarkAttemptDto {
+  @IsArray() @ValidateNested({ each: true }) @Type(() => MarkAnswerDto) answers!: MarkAnswerDto[];
 }

@@ -1,0 +1,393 @@
+.app-shell,
+.auth-shell {
+  position: relative;
+  isolation: isolate;
+}
+
+.app-shell > .eg-student-ambient,
+.auth-shell > .eg-student-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: paint;
+}
+
+.app-shell > .sidebar,
+.app-shell > .main-area,
+.auth-shell > .auth-shell-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.eg-student-ambient__wing {
+  position: absolute;
+  top: clamp(88px, 12vh, 150px);
+  bottom: clamp(28px, 8vh, 105px);
+  height: auto;
+  width: clamp(150px, 17vw, 270px);
+  overflow: hidden;
+  border-radius: 22px;
+  opacity: .19;
+  transform: translateZ(0);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 88%, transparent 100%);
+}
+
+.eg-student-ambient__wing--left {
+  left: 250px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 68%, transparent 100%);
+}
+
+.eg-student-ambient__wing--right {
+  right: 0;
+  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 18%, #000 68%, transparent 100%);
+  mask-image: linear-gradient(to left, transparent 0%, #000 18%, #000 68%, transparent 100%);
+}
+
+.eg-student-ambient__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  filter: saturate(.76) contrast(.94);
+  will-change: opacity, transform;
+}
+
+@keyframes eg-student-image-in {
+  from { opacity: 0; transform: scale(1.045); }
+  to { opacity: 1; transform: scale(1.012); }
+}
+@keyframes eg-student-image-out {
+  from { opacity: 1; transform: scale(1.012); }
+  to { opacity: 0; transform: scale(1.045); }
+}
+.eg-student-ambient__image--current { opacity: 1; transform: scale(1.012); animation: eg-student-image-in 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+.eg-student-ambient__image--outgoing { opacity: 0; transform: scale(1.045); animation: eg-student-image-out 1.4s cubic-bezier(.16, 1, .3, 1) both; }
+
+.eg-student-ambient__wash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(233,237,245,.26), rgba(233,237,245,.66)), linear-gradient(90deg, rgba(233,237,245,.12), transparent 50%, rgba(233,237,245,.28));
+}
+
+/* Authentication pages use a quieter, narrower side treatment. */
+.eg-student-ambient--auth .eg-student-ambient__wing {
+  top: 9%;
+  bottom: 9%;
+  width: clamp(110px, 15vw, 230px);
+  height: auto;
+  opacity: .17;
+  border-radius: 18px;
+}
+.eg-student-ambient--auth .eg-student-ambient__wing--left { left: 0; }
+.eg-student-ambient--auth .eg-student-ambient__wing--right { right: 0; }
+.eg-student-ambient--auth .eg-student-ambient__wash {
+  background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.66));
+}
+
+/* Theme-aware fades keep the photography atmospheric, never dominant. */
+html[data-theme='dark'] .eg-student-ambient__wing {
+  opacity: .14;
+  filter: brightness(.72) saturate(.72);
+}
+html[data-theme='dark'] .eg-student-ambient__wash {
+  background: linear-gradient(180deg, rgba(7,10,18,.34), rgba(7,10,18,.78)), linear-gradient(90deg, rgba(7,10,18,.15), transparent 50%, rgba(7,10,18,.3));
+}
+html[data-theme='dark'] .eg-student-ambient--auth .eg-student-ambient__wash {
+  background: linear-gradient(180deg, rgba(7,10,18,.30), rgba(7,10,18,.76));
+}
+
+@media (max-width: 900px) {
+  .eg-student-ambient__wing { width: 18vw; opacity: .13; }
+  .eg-student-ambient__wing--left { left: 215px; }
+}
+
+@media (max-width: 760px) {
+  .eg-student-ambient__wing { top: 125px; bottom: 20px; height: auto; width: 28vw; opacity: .10; }
+  .eg-student-ambient__wing--left { left: 0; }
+  .eg-student-ambient--auth .eg-student-ambient__wing { top: 90px; bottom: 10px; height: auto; width: 24vw; opacity: .09; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-student-ambient__image { animation: none !important; transition: none !important; transform: none !important; }
+}
+
+
+/* =========================================================
+   EXAMGUARD PHOTO VISIBILITY CONTROLS
+   Tune these variables in VS Code to adjust the photos.
+   Opacity: 0.0 (hidden) to 1.0 (fully visible).
+   Brightness: 1.0 (original), above 1.0 (brighter).
+   Wash alpha: lower values reveal more of the photograph.
+   These are decorative layers and do not change layout size.
+========================================================= */
+:root {
+  --eg-ambient-workspace-opacity: .34;
+  --eg-ambient-workspace-brightness: .94;
+  --eg-ambient-workspace-saturation: .96;
+  --eg-ambient-workspace-contrast: .98;
+  --eg-ambient-workspace-wash: .56;
+
+  --eg-ambient-auth-opacity: .28;
+  --eg-ambient-auth-brightness: .96;
+  --eg-ambient-auth-saturation: .96;
+  --eg-ambient-auth-contrast: .98;
+  --eg-ambient-auth-wash-light: .44;
+  --eg-ambient-auth-wash-dark: .48;
+
+  --eg-ambient-landing-opacity: .36;
+  --eg-ambient-landing-brightness: 1.18;
+  --eg-ambient-landing-saturation: 1.06;
+  --eg-ambient-landing-contrast: 1.04;
+  --eg-ambient-landing-wash: .44;
+}
+
+/* Authentication pages: more visible on both outer edges, fading inward. */
+.eg-student-ambient--auth .eg-student-ambient__wing {
+  opacity: var(--eg-ambient-auth-opacity);
+}
+.eg-student-ambient--auth .eg-student-ambient__image {
+  filter: brightness(var(--eg-ambient-auth-brightness))
+    saturate(var(--eg-ambient-auth-saturation))
+    contrast(var(--eg-ambient-auth-contrast));
+}
+.eg-student-ambient--auth .eg-student-ambient__wing--left {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.92) 36%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.92) 36%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.eg-student-ambient--auth .eg-student-ambient__wing--right {
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.92) 36%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.92) 36%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.eg-student-ambient--auth .eg-student-ambient__wash {
+  background: linear-gradient(
+    180deg,
+    rgba(233,237,245,.22),
+    rgba(233,237,245,var(--eg-ambient-auth-wash-light))
+  );
+}
+html[data-theme='dark'] .eg-student-ambient--auth .eg-student-ambient__wash {
+  background: linear-gradient(
+    180deg,
+    rgba(7,10,18,.12),
+    rgba(7,10,18,var(--eg-ambient-auth-wash-dark))
+  );
+}
+
+/* Landing page: same random image system, masked at both page edges. */
+.landing-shell {
+  position: relative;
+  isolation: isolate;
+}
+.landing-shell > .eg-student-ambient {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.landing-shell > :not(.eg-student-ambient) {
+  position: relative;
+  z-index: 1;
+}
+.eg-student-ambient--landing .eg-student-ambient__wing {
+  top: clamp(80px, 11vh, 140px);
+  bottom: clamp(40px, 8vh, 100px);
+  width: clamp(190px, 25vw, 370px);
+  height: auto;
+  opacity: var(--eg-ambient-landing-opacity);
+  border-radius: 18px;
+}
+.eg-student-ambient--landing .eg-student-ambient__wing--left {
+  left: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.84) 42%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, rgba(0,0,0,.84) 42%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.eg-student-ambient--landing .eg-student-ambient__wing--right {
+  right: 0;
+  -webkit-mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.84) 42%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, rgba(0,0,0,.84) 42%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.eg-student-ambient--landing .eg-student-ambient__image {
+  filter: brightness(var(--eg-ambient-landing-brightness))
+    saturate(var(--eg-ambient-landing-saturation))
+    contrast(var(--eg-ambient-landing-contrast));
+}
+.eg-student-ambient--landing .eg-student-ambient__wash {
+  background: linear-gradient(
+    180deg,
+    rgba(5,8,18,.04),
+    rgba(5,8,18,var(--eg-ambient-landing-wash))
+  );
+}
+
+/* Workspace: visibility increases without changing sidebar or content geometry. */
+.app-shell > .eg-student-ambient .eg-student-ambient__wing {
+  opacity: var(--eg-ambient-workspace-opacity);
+}
+.app-shell > .eg-student-ambient .eg-student-ambient__image {
+  filter: brightness(var(--eg-ambient-workspace-brightness))
+    saturate(var(--eg-ambient-workspace-saturation))
+    contrast(var(--eg-ambient-workspace-contrast));
+}
+.app-shell > .eg-student-ambient .eg-student-ambient__wing--left .eg-student-ambient__wash {
+  background: linear-gradient(90deg,
+    rgba(7,10,18,.04) 0%,
+    rgba(7,10,18,.13) 43%,
+    rgba(7,10,18,var(--eg-ambient-workspace-wash)) 100%
+  ), linear-gradient(180deg, rgba(7,10,18,.02), rgba(7,10,18,.28));
+}
+html[data-theme='dark'] .app-shell > .eg-student-ambient .eg-student-ambient__wing {
+  opacity: calc(var(--eg-ambient-workspace-opacity) + .02);
+}
+html[data-theme='dark'] .app-shell > .eg-student-ambient .eg-student-ambient__image {
+  filter: brightness(calc(var(--eg-ambient-workspace-brightness) + .04))
+    saturate(var(--eg-ambient-workspace-saturation))
+    contrast(var(--eg-ambient-workspace-contrast));
+}
+.app-shell > .sidebar {
+  background: linear-gradient(180deg,
+    rgba(0,0,0,.64) 0%,
+    rgba(2,5,13,.69) 60%,
+    rgba(2,5,13,.75) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+}
+html[data-theme='dark'] .app-shell > .sidebar {
+  background: linear-gradient(180deg,
+    rgba(0,0,0,.64) 0%,
+    rgba(2,5,13,.69) 60%,
+    rgba(2,5,13,.75) 100%
+  ) !important;
+}
+
+@media (max-width: 760px) {
+  .eg-student-ambient--landing .eg-student-ambient__wing {
+    width: 32vw;
+    opacity: calc(var(--eg-ambient-landing-opacity) - .06);
+  }
+  .eg-student-ambient--auth .eg-student-ambient__wing {
+    opacity: calc(var(--eg-ambient-auth-opacity) - .06);
+  }
+  .app-shell > .sidebar {
+    background: linear-gradient(180deg, rgba(2,5,13,.78), rgba(2,5,13,.82)) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-student-ambient__image { animation: none !important; transition: none !important; }
+}
+
+
+/* =========================================================
+   QUESTION BANK · top-anchored photo that fades with scroll
+   The ambient frame is viewport-sized on this route only. This
+   prevents the image from stretching to the height of a long bank.
+========================================================= */
+.app-shell--question-bank > .eg-student-ambient {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing {
+  top: clamp(103px, 12vh, 150px);
+  bottom: clamp(24px, 6vh, 78px);
+  height: auto;
+  width: clamp(150px, 17vw, 270px);
+  opacity: calc(var(--eg-ambient-workspace-opacity, .54) * var(--eg-qb-scroll-fade, 1));
+  transition: opacity 120ms linear;
+}
+
+.app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing--left {
+  left: 264px;
+}
+
+.app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing--right {
+  right: 0;
+}
+
+html[data-theme='dark'] .app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing {
+  opacity: calc(var(--eg-ambient-workspace-opacity, .54) * var(--eg-qb-scroll-fade, 1));
+}
+
+.app-shell--question-bank > .eg-student-ambient .eg-student-ambient__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 28%;
+  transform: translate3d(0, var(--eg-qb-image-shift, 0px), 0) scale(1.012);
+}
+
+.app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wash {
+  background: linear-gradient(180deg, rgba(7,10,18,.02) 0%, rgba(7,10,18,.08) 54%, rgba(7,10,18,.34) 100%);
+}
+
+@media (max-width: 900px) {
+  .app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing {
+    width: 18vw;
+  }
+  .app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing--left {
+    left: 215px;
+  }
+}
+
+@media (max-width: 760px) {
+  .app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing {
+    top: 125px;
+    bottom: 20px;
+    width: 28vw;
+  }
+  .app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing--left {
+    left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell--question-bank > .eg-student-ambient .eg-student-ambient__wing {
+    transition: none !important;
+  }
+  .app-shell--question-bank > .eg-student-ambient .eg-student-ambient__image {
+    transform: none !important;
+  }
+}
+
+
+/* Soft daylight wash on scroll-fade routes (Question Bank & COD pages) */
+html[data-theme='light'] .app-shell--scroll-fade > .eg-student-ambient .eg-student-ambient__wash {
+  background: linear-gradient(180deg, rgba(233,237,245,.18) 0%, rgba(233,237,245,.34) 54%, rgba(233,237,245,.62) 100%);
+}
+html[data-theme='dark'] .app-shell--scroll-fade > .eg-student-ambient .eg-student-ambient__wing {
+  opacity: calc(.52 * var(--eg-qb-scroll-fade, 1));
+}
+html[data-theme='dark'] .app-shell--scroll-fade > .eg-student-ambient .eg-student-ambient__image {
+  filter: brightness(1.16) saturate(1.04) contrast(1.04);
+}

@@ -19,9 +19,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { sub: string }) {
+  async validate(payload: { sub: string; tv?: number; iat?: number }) {
     const user = await this.prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user || user.status !== AccountStatus.ACTIVE) throw new UnauthorizedException();
+    if ((payload.tv ?? 0) !== user.tokenVersion) {
+      throw new UnauthorizedException('Your session is no longer valid. Please sign in again.');
+    }
+    if (user.passwordChangedAt && typeof payload.iat === 'number') {
+      const changedAtSec = Math.floor(user.passwordChangedAt.getTime() / 1000);
+      if (payload.iat < changedAtSec) {
+        throw new UnauthorizedException('Your password was changed. Please sign in again.');
+      }
+    }
     return {
       id: user.id,
       role: user.role,

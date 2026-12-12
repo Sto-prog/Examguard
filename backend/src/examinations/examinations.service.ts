@@ -1,25 +1,229 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import { ExamStatus, Role } from '@prisma/client';
+import { AttemptStatus, ExamStatus, QuestionType, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface';
-import { CreateExamDto } from './dto';
+import { CreateExamDto, MarkAttemptDto } from './dto';
+import { autoGradeObjectiveAttempt } from '../common/auto-grading';
+import { ExamCryptoService } from '../security/exam-crypto.service';
 
 @Injectable()
 export class ExaminationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly cryptoService: ExamCryptoService) {}
+
+
+  private resolveLecturerQuestionView(
+    examId: string,
+    question: {
+      id: string;
+      statement: string;
+      encryptedPayload: string | null;
+      payloadIv: string | null;
+      isEncrypted: boolean;
+      type: QuestionType;
+      marks: unknown;
+      position: number;
+      options: { id: string; text: string; isCorrect: boolean; position: number }[];
+      answerSecret?: { encryptedSecretPayload: string; secretIv: string } | null;
+    },
+  ) {
+    let statement = question.statement;
+    let optionTextById = new Map(question.options.map((o) => [o.id, o.text]));
+    if (question.isEncrypted && question.encryptedPayload && question.payloadIv) {
+      const decrypted = this.cryptoService.decryptQuestionAtRest(examId, question.id, {
+        ciphertextWithTagBase64: question.encryptedPayload,
+        ivBase64: question.payloadIv,
+      });
+      statement = decrypted.statement;
+      optionTextById = new Map(decrypted.options.map((o) => [o.id, o.text]));
+    }
+
+    let correctSet = new Set(question.options.filter((o) => o.isCorrect).map((o) => o.id));
+    if (question.answerSecret) {
+      const secret = this.cryptoService.decryptAnswerSecret(examId, question.id, {
+        ciphertextWithTagBase64: question.answerSecret.encryptedSecretPayload,
+        ivBase64: question.answerSecret.secretIv,
+      });
+      correctSet = new Set(secret.correctOptionIds);
+    }
+
+    return {
+      id: question.id,
+      statement,
+      type: question.type,
+      marks: question.marks,
+      position: question.position,
+      options: question.options.map((option) => ({
+        id: option.id,
+        text: optionTextById.get(option.id) ?? option.text,
+        isCorrect: correctSet.has(option.id),
+        position: option.position,
+      })),
+    };
+  }
+
+  private async assignedExam(user: AuthenticatedUser, examId: string) {
+    if (user.role !== Role.LECTURER) throw new ForbiddenException('Only lecturers can access marking.');
+    const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
+    if (!lecturer) throw new NotFoundException('Lecturer profile not found.');
+    const exam = await this.prisma.exam.findFirst({
+      where: { id: examId, institutionId: user.institutionId, assignments: { some: { lecturerId: lecturer.id } } },
+      include: { questions: { orderBy: { position: 'asc' }, include: { options: { orderBy: { position: 'asc' } }, answerSecret: true } } },
+    });
+    if (!exam) throw new NotFoundException('Assigned examination not found.');
+    return { lecturer, exam };
+  }
+
+  async listMarkingExams(user: AuthenticatedUser) {
+    if (user.role !== Role.LECTURER) throw new ForbiddenException('Only lecturers can access marking.');
+    const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
+    if (!lecturer) throw new NotFoundException('Lecturer profile not found.');
+    const exams = await this.prisma.exam.findMany({
+      where: { institutionId: user.institutionId, assignments: { some: { lecturerId: lecturer.id } } },
+      include: {
+        unit: true,
+        programmes: { include: { programme: { select: { id: true, name: true } } } },
+        questions: { select: { id: true, type: true } },
+        attempts: { where: { status: { in: [AttemptStatus.SUBMITTED, AttemptStatus.AUTO_SUBMITTED, AttemptStatus.UNDER_REVIEW] } }, select: { id: true, totalMarks: true, markedAt: true } },
+      },
+      orderBy: { startsAt: 'desc' },
+    });
+    return exams.map((exam) => ({
+      id: exam.id, title: exam.title, status: exam.status, startsAt: exam.startsAt, unit: exam.unit,
+      programmes: exam.programmes.map((row) => row.programme.name),
+      submittedCount: exam.attempts.length,
+      pendingMarkingCount: exam.attempts.filter((attempt) => !attempt.markedAt).length,
+      writtenQuestionCount: exam.questions.filter((question) => question.type === QuestionType.TEXT).length,
+    }));
+  }
+
+  async getSubmissions(user: AuthenticatedUser, examId: string) {
+    const { exam } = await this.assignedExam(user, examId);
+    const submittedStatuses = [AttemptStatus.SUBMITTED, AttemptStatus.AUTO_SUBMITTED, AttemptStatus.UNDER_REVIEW];
+    const initialAttempts = await this.prisma.examAttempt.findMany({ where: { examId: exam.id, status: { in: submittedStatuses } }, select: { id: true } });
+    // Grade any objective-only work submitted before auto-marking was enabled.
+    await Promise.all(initialAttempts.map((attempt) => autoGradeObjectiveAttempt(this.prisma, attempt.id)));
+    const attempts = await this.prisma.examAttempt.findMany({
+      where: { examId: exam.id, status: { in: submittedStatuses } },
+      include: {
+        student: { include: { user: { select: { fullName: true, email: true } } } },
+        answers: { orderBy: { savedAt: 'asc' } },
+      },
+      orderBy: { submittedAt: 'asc' },
+    });
+    return {
+      exam: {
+        id: exam.id,
+        title: exam.title,
+        unit: exam.unitId,
+        questions: exam.questions.map((question) => this.resolveLecturerQuestionView(exam.id, question)),
+      },
+      attempts: attempts.map((attempt) => ({
+        id: attempt.id, status: attempt.status, submittedAt: attempt.submittedAt, totalMarks: attempt.totalMarks, markedAt: attempt.markedAt,
+        student: { fullName: attempt.student.user.fullName, email: attempt.student.user.email, registrationNumber: attempt.student.registrationNumber },
+        answers: attempt.answers.map((answer) => ({ questionId: answer.questionId, answerText: answer.answerText, selectedOptionIds: answer.selectedOptionIds, awardedMarks: answer.awardedMarks, feedback: answer.feedback, savedAt: answer.savedAt })),
+      })),
+    };
+  }
+
+  async markSubmission(user: AuthenticatedUser, examId: string, attemptId: string, dto: MarkAttemptDto) {
+    const { lecturer, exam } = await this.assignedExam(user, examId);
+    const attempt = await this.prisma.examAttempt.findFirst({ where: { id: attemptId, examId: exam.id, status: { in: [AttemptStatus.SUBMITTED, AttemptStatus.AUTO_SUBMITTED, AttemptStatus.UNDER_REVIEW] } }, select: { id: true } });
+    if (!attempt) throw new NotFoundException('Submitted student attempt not found.');
+    await autoGradeObjectiveAttempt(this.prisma, attemptId);
+    const seen = new Set<string>();
+    for (const entry of dto.answers) {
+      if (seen.has(entry.questionId)) throw new ForbiddenException('A question can only be marked once per request.');
+      seen.add(entry.questionId);
+      const question = exam.questions.find((row) => row.id === entry.questionId);
+      if (!question || question.type !== QuestionType.TEXT) throw new ForbiddenException('Only written-response questions can be manually marked.');
+      const marks = Number(entry.awardedMarks);
+      if (!Number.isFinite(marks) || marks < 0 || marks > Number(question.marks)) {
+        throw new ForbiddenException(`Marks for question ${question.position} must be between 0 and ${question.marks}.`);
+      }
+      await this.prisma.studentAnswer.upsert({
+        where: { attemptId_questionId: { attemptId, questionId: question.id } },
+        update: { awardedMarks: marks, feedback: entry.feedback?.trim() || null },
+        create: { attemptId, questionId: question.id, answerText: null, selectedOptionIds: [], awardedMarks: marks, feedback: entry.feedback?.trim() || null },
+      });
+    }
+    const finalAttempt = await this.prisma.examAttempt.findUnique({
+      where: { id: attemptId },
+      include: { answers: { include: { question: { select: { type: true } } } } },
+    });
+    if (!finalAttempt) throw new NotFoundException('Submitted attempt not found.');
+    const writtenQuestions = exam.questions.filter((question) => question.type === QuestionType.TEXT);
+    const marksByQuestion = new Map(finalAttempt.answers.map((answer) => [answer.questionId, answer.awardedMarks]));
+    const complete = writtenQuestions.every((question) => marksByQuestion.get(question.id) !== null && marksByQuestion.get(question.id) !== undefined);
+    const totalMarks = complete ? finalAttempt.answers.reduce((sum, answer) => sum + Number(answer.awardedMarks ?? 0), 0) : null;
+    const updated = await this.prisma.examAttempt.update({
+      where: { id: attemptId },
+      data: { totalMarks, markedAt: complete ? new Date() : null, markedById: complete ? user.id : null },
+      select: { id: true, totalMarks: true, markedAt: true },
+    });
+    return { ...updated, fullyMarked: complete, markedByLecturerId: complete ? lecturer.id : null };
+  }
+
+  private async requireLecturer(user: AuthenticatedUser) {
+    if (user.role !== Role.LECTURER) {
+      throw new ForbiddenException(`Creating examinations requires a Lecturer account. Your current account role is ${user.role}. Sign out and sign in with your lecturer account.`);
+    }
+    const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
+    if (!lecturer) throw new NotFoundException('Your lecturer profile could not be found. Ask the administrator to verify your lecturer account.');
+    return lecturer;
+  }
+
+  async creationOptions(user: AuthenticatedUser) {
+    const lecturer = await this.requireLecturer(user);
+    const allocations = await this.prisma.programmeUnitLecturer.findMany({
+      where: { lecturerId: lecturer.id },
+      include: {
+        programmeUnit: {
+          include: {
+            unit: { select: { id: true, code: true, name: true, institutionId: true } },
+            programme: { include: { school: { select: { name: true } } } },
+            semester: { select: { id: true, name: true } },
+          },
+        },
+      },
+      orderBy: [
+        { programmeUnit: { unit: { code: 'asc' } } },
+        { programmeUnit: { programme: { name: 'asc' } } },
+      ],
+    });
+
+    const assignments = allocations
+      .filter(({ programmeUnit }) => programmeUnit.unit.institutionId === user.institutionId && programmeUnit.programme.institutionId === user.institutionId)
+      .map(({ programmeUnit }) => ({
+        programmeUnitId: programmeUnit.id,
+        unit: { id: programmeUnit.unit.id, code: programmeUnit.unit.code, name: programmeUnit.unit.name },
+        programme: { id: programmeUnit.programme.id, name: programmeUnit.programme.name, schoolName: programmeUnit.programme.school.name },
+        yearOfStudy: programmeUnit.yearOfStudy,
+        semester: programmeUnit.semester?.name ?? null,
+      }));
+
+    const units = Array.from(new Map(assignments.map((assignment) => [assignment.unit.id, assignment.unit])).values());
+    return { units, assignments };
+  }
 
   async create(user: AuthenticatedUser, dto: CreateExamDto) {
-    if (user.role !== Role.LECTURER) throw new ForbiddenException();
-    const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
+    const lecturer = await this.requireLecturer(user);
     const unit = await this.prisma.unit.findFirst({ where: { id: dto.unitId, institutionId: user.institutionId } });
-    if (!lecturer || !unit) throw new NotFoundException('Lecturer profile or unit not found.');
+    if (!unit) throw new NotFoundException('The selected unit was not found in your institution.');
     const programmeIds = [...new Set(dto.programmeIds)];
-    const programmeUnits = await this.prisma.programmeUnit.findMany({
-      where: { unitId: unit.id, programmeId: { in: programmeIds }, programme: { institutionId: user.institutionId } },
-      select: { programmeId: true },
+    if (!programmeIds.length) throw new ForbiddenException('Select at least one programme assigned to you for this unit.');
+
+    // A lecturer may create an examination only for programme-unit allocations
+    // explicitly assigned to them by their Coordinator of Department.
+    const allocations = await this.prisma.programmeUnitLecturer.findMany({
+      where: { lecturerId: lecturer.id },
+      include: { programmeUnit: { include: { programme: { select: { id: true, institutionId: true } }, unit: { select: { id: true, institutionId: true } } } } },
     });
-    if (!programmeIds.length || new Set(programmeUnits.map((row) => row.programmeId)).size !== programmeIds.length) {
-      throw new ForbiddenException('Select programmes whose approved curriculum includes this unit.');
+    const assignedProgrammeIds = new Set(allocations
+      .filter(({ programmeUnit }) => programmeUnit.unitId === unit.id && programmeUnit.unit.institutionId === user.institutionId && programmeUnit.programme.institutionId === user.institutionId)
+      .map(({ programmeUnit }) => programmeUnit.programmeId));
+    const unassignedProgrammeIds = programmeIds.filter((programmeId) => !assignedProgrammeIds.has(programmeId));
+    if (unassignedProgrammeIds.length) {
+      throw new ForbiddenException('This unit is not allocated to you for every selected programme. Ask your COD to assign the programme and unit to you, then refresh this page.');
     }
     const start = new Date(dto.startsAt);
     const end = new Date(dto.endsAt);
@@ -30,25 +234,90 @@ export class ExaminationsService {
       if (question.type === 'SINGLE_CHOICE' && question.options.filter((option) => option.isCorrect).length !== 1) throw new ForbiddenException(`Question ${index + 1} must have exactly one correct option.`);
       if (question.type === 'MULTIPLE_CHOICE' && question.options.every((option) => !option.isCorrect)) throw new ForbiddenException(`Question ${index + 1} must have at least one correct option.`);
     }
-    return this.prisma.exam.create({
-      data: {
-        institutionId: user.institutionId,
-        unitId: unit.id,
-        createdById: user.id,
-        title: dto.title.trim(),
-        instructions: dto.instructions?.trim(),
-        durationMinutes: dto.durationMinutes,
-        startsAt: start,
-        endsAt: end,
-        status: ExamStatus.SCHEDULED,
-        programmes: { create: programmeIds.map((programmeId) => ({ programmeId })) },
-        questions: { create: dto.questions.map((question, index) => ({
-          statement: question.statement.trim(), type: question.type, marks: question.marks, position: index + 1,
-          options: { create: question.options.map((option, optionIndex) => ({ text: option.text.trim(), isCorrect: option.isCorrect, position: optionIndex + 1 })) },
-        })) },
-        assignments: { create: { lecturerId: lecturer.id, isLead: true } },
-      },
-      include: { unit: true, programmes: { include: { programme: { select: { id: true, name: true } } } }, questions: { include: { options: { select: { id: true, text: true, position: true } } }, orderBy: { position: 'asc' } }, assignments: true },
+    return this.prisma.$transaction(async (tx) => {
+      const createdExam = await tx.exam.create({
+        data: {
+          institutionId: user.institutionId,
+          unitId: unit.id,
+          createdById: user.id,
+          title: dto.title.trim(),
+          instructions: dto.instructions?.trim(),
+          durationMinutes: dto.durationMinutes,
+          startsAt: start,
+          endsAt: end,
+          status: ExamStatus.SCHEDULED,
+          programmes: { create: programmeIds.map((programmeId) => ({ programmeId })) },
+          questions: {
+            create: dto.questions.map((question, index) => ({
+              statement: '[ENCRYPTED]',
+              isEncrypted: true,
+              type: question.type,
+              marks: question.marks,
+              position: index + 1,
+              options: {
+                create: question.options.map((_, optionIndex) => ({
+                  text: '[ENCRYPTED]',
+                  isCorrect: false,
+                  position: optionIndex + 1,
+                })),
+              },
+            })),
+          },
+          assignments: { create: { lecturerId: lecturer.id, isLead: true } },
+        },
+        include: {
+          unit: true,
+          programmes: { include: { programme: { select: { id: true, name: true } } } },
+          questions: { include: { options: { orderBy: { position: 'asc' } } }, orderBy: { position: 'asc' } },
+          assignments: true,
+        },
+      });
+
+      for (let index = 0; index < createdExam.questions.length; index += 1) {
+        const dbQuestion = createdExam.questions[index];
+        const rawQuestion = dto.questions[index];
+        const encryptedQuestion = this.cryptoService.encryptQuestionAtRest(
+          createdExam.id,
+          dbQuestion.id,
+          {
+            statement: rawQuestion.statement.trim(),
+            options: dbQuestion.options.map((dbOpt, optIdx) => ({
+              id: dbOpt.id,
+              text: rawQuestion.options[optIdx].text.trim(),
+              position: dbOpt.position,
+            })),
+          },
+        );
+
+        const correctOptionIds = dbQuestion.options
+          .filter((_, optIdx) => rawQuestion.options[optIdx]?.isCorrect)
+          .map((dbOpt) => dbOpt.id);
+
+        const encryptedSecret = this.cryptoService.encryptAnswerSecret(
+          createdExam.id,
+          dbQuestion.id,
+          { correctOptionIds },
+        );
+
+        await tx.examQuestion.update({
+          where: { id: dbQuestion.id },
+          data: {
+            encryptedPayload: encryptedQuestion.ciphertextWithTagBase64,
+            payloadIv: encryptedQuestion.ivBase64,
+            isEncrypted: true,
+          },
+        });
+
+        await tx.questionAnswerSecret.create({
+          data: {
+            questionId: dbQuestion.id,
+            encryptedSecretPayload: encryptedSecret.ciphertextWithTagBase64,
+            secretIv: encryptedSecret.ivBase64,
+          },
+        });
+      }
+
+      return createdExam;
     });
   }
 
@@ -64,23 +333,36 @@ export class ExaminationsService {
   async findOne(user: AuthenticatedUser, examId: string) {
     const exam = await this.prisma.exam.findFirst({
       where: { id: examId, institutionId: user.institutionId },
-      include: { unit: true, programmes: { include: { programme: { select: { id: true, name: true } } } }, questions: { orderBy: { position: 'asc' }, include: { options: { orderBy: { position: 'asc' }, select: { id: true, text: true, position: true } } } }, assignments: { include: { lecturer: { include: { user: { select: { id: true, fullName: true } } } } } } },
+      include: {
+        unit: true,
+        programmes: { include: { programme: { select: { id: true, name: true } } } },
+        questions: {
+          orderBy: { position: 'asc' },
+          include: {
+            options: { orderBy: { position: 'asc' }, select: { id: true, text: true, isCorrect: true, position: true } },
+            answerSecret: true,
+          },
+        },
+        assignments: { include: { lecturer: { include: { user: { select: { id: true, fullName: true } } } } } },
+      },
     });
     if (!exam) throw new NotFoundException('Examination not found.');
     if (user.role === Role.STUDENT) {
-      const student = await this.prisma.studentProfile.findUnique({ where: { userId: user.id } });
-      const enrolled = student && await this.prisma.studentUnitEnrollment.findFirst({
-        where: { studentId: student.id, status: 'CONFIRMED', programmeUnit: { unitId: exam.unitId, programmeId: student.programmeId, yearOfStudy: student.yearOfStudy } },
-      });
-      const now = new Date();
-      if (!enrolled || !exam.programmes.some((entry) => entry.programmeId === student?.programmeId) || exam.status !== ExamStatus.RELEASED || now < exam.startsAt || now >= exam.endsAt) {
-        throw new ForbiddenException('You are not eligible to view this examination outside its released examination period.');
-      }
+      throw new ForbiddenException('Students must access examination questions via an encrypted active attempt.');
     } else if (user.role === Role.LECTURER) {
       const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
       if (!lecturer || !exam.assignments.some((assignment) => assignment.lecturerId === lecturer.id)) throw new ForbiddenException();
     }
-    return exam;
+    return {
+      ...exam,
+      questions: exam.questions.map((question) => {
+        const resolved = this.resolveLecturerQuestionView(exam.id, question);
+        return {
+          ...resolved,
+          options: resolved.options.map(({ id, text, position }) => ({ id, text, position })),
+        };
+      }),
+    };
   }
 
   async release(user: AuthenticatedUser, examId: string) {
@@ -88,7 +370,7 @@ export class ExaminationsService {
     if (!lecturer) throw new ForbiddenException();
     const exam = await this.prisma.exam.findFirst({ where: { id: examId, institutionId: user.institutionId, assignments: { some: { lecturerId: lecturer.id } } } });
     if (!exam) throw new NotFoundException('Assigned examination not found.');
-    if (![ExamStatus.SCHEDULED, ExamStatus.RELEASED].includes(exam.status)) throw new ForbiddenException('Only a scheduled examination can be released.');
+    if (exam.status !== ExamStatus.SCHEDULED && exam.status !== ExamStatus.RELEASED) throw new ForbiddenException('Only a scheduled examination can be released.');
     if (exam.endsAt <= new Date()) throw new ForbiddenException('The scheduled examination period has ended.');
     return this.prisma.exam.update({ where: { id: exam.id }, data: { status: ExamStatus.RELEASED, releasedAt: exam.releasedAt ?? new Date() } });
   }

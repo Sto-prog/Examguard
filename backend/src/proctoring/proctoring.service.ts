@@ -15,7 +15,8 @@ export class ProctoringService {
     if (!attempt) throw new NotFoundException('Examination attempt not found.');
     if (!['IN_PROGRESS', 'UNDER_REVIEW'].includes(attempt.status)) throw new ForbiddenException('The examination attempt is not active.');
     const eventType = dto.eventType.trim().toUpperCase();
-    const severity = eventType === 'MULTIPLE_FACES' ? EventSeverity.HIGH : EventSeverity.WARNING;
+    const highSeverityEvents = new Set(['MULTIPLE_FACES', 'PHONE_DETECTED', 'SCREEN_CAPTURE_SHORTCUT']);
+    const severity = highSeverityEvents.has(eventType) ? EventSeverity.HIGH : dto.severity;
     return this.prisma.proctoringEvent.create({
       data: {
         attemptId: attempt.id,

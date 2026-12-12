@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
-import { BookOpen, CalendarClock, CheckCircle2, ClipboardList } from 'lucide-react';
+import { BookOpen, CalendarClock, CheckCircle2 } from 'lucide-react';
 import { examService } from '../../services/exams';
 import { useAuth } from '../../hooks/useAuth';
 import AppShell from '../../components/shared/AppShell';

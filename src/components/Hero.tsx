@@ -1,5 +1,3 @@
-import { ArrowRight } from 'lucide-react';
-
 export default function Hero() {
   const scrollToHowItWorks = () => {
     document.getElementById('how-it-works')?.scrollIntoView({ behavior: 'smooth' });
@@ -38,7 +36,7 @@ export default function Hero() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-         
+
 
           <button
             onClick={scrollToHowItWorks}
