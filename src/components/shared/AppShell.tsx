@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LifeBuoy,
   LogOut,
+  MessageSquarePlus,
   School,
   Settings,
   ShieldCheck,
@@ -317,6 +318,13 @@ export default function AppShell({ title, subtitle, children }: { title: string;
           )}
 
           <span className="side-nav-label side-nav-label-account">ACCOUNT</span>
+          <NavLink
+            to="/feedback"
+            className={({ isActive }) => `side-link ${isActive ? 'side-link-active' : ''}`}
+          >
+            <MessageSquarePlus size={18} />
+            Feedback
+          </NavLink>
           <NavLink
             to="/help"
             className={({ isActive }) => `side-link ${isActive ? 'side-link-active' : ''}`}

@@ -1,10 +1,12 @@
+import { QuestionType } from '@prisma/client';
+import { ExamCryptoService } from '../security/exam-crypto.service';
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { syncStudentProgression } from '../utils/studentProgression';
 
 @Injectable()
 export class StudentsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly cryptoService: ExamCryptoService) {}
 
   private async profile(userId: string) {
     const synced = await syncStudentProgression(this.prisma, userId);
@@ -229,5 +231,150 @@ export class StudentsService {
         pendingWrittenQuestions: pendingWritten,
       };
     });
+  }
+
+  async examReview(userId: string, attemptId: string) {
+    const profile = await this.profile(userId);
+    const attempt = await this.prisma.examAttempt.findFirst({
+      where: {
+        id: attemptId,
+        studentId: profile.id,
+        status: { in: ['SUBMITTED', 'AUTO_SUBMITTED', 'TERMINATED', 'UNDER_REVIEW'] },
+      },
+      include: {
+        markedBy: { select: { fullName: true } },
+        exam: {
+          include: {
+            unit: { select: { id: true, code: true, name: true } },
+            questions: {
+              include: {
+                options: { orderBy: { position: 'asc' } },
+                answerSecret: true,
+              },
+              orderBy: { position: 'asc' },
+            },
+          },
+        },
+        answers: true,
+      },
+    });
+
+    if (!attempt) {
+      throw new NotFoundException('Completed examination attempt not found.');
+    }
+
+    const writtenQuestionIds = attempt.exam.questions
+      .filter((q) => q.type === QuestionType.TEXT)
+      .map((q) => q.id);
+    const answerByQuestion = new Map(attempt.answers.map((a) => [a.questionId, a]));
+    const pendingWritten = writtenQuestionIds.filter(
+      (qId) => answerByQuestion.get(qId)?.awardedMarks == null,
+    ).length;
+
+    const resultPublished =
+      attempt.markedAt !== null && attempt.totalMarks !== null && pendingWritten === 0;
+    if (!resultPublished) {
+      throw new ForbiddenException(
+        'This examination is still being marked. Question review and feedback become available once your final score is published.',
+      );
+    }
+
+    const orderIndex = new Map(attempt.questionOrder.map((qId, idx) => [qId, idx]));
+    const orderedQuestions = [...attempt.exam.questions].sort((a, b) => {
+      const idxA = orderIndex.has(a.id) ? orderIndex.get(a.id)! : a.position + 1000;
+      const idxB = orderIndex.has(b.id) ? orderIndex.get(b.id)! : b.position + 1000;
+      return idxA - idxB;
+    });
+
+    let objectiveAwarded = 0;
+    let objectiveMax = 0;
+    let writtenAwarded = 0;
+    let writtenMax = 0;
+
+    const questions = orderedQuestions.map((question, idx) => {
+      let statement = question.statement;
+      let optionTextById = new Map(question.options.map((o) => [o.id, o.text]));
+      if (question.isEncrypted && question.encryptedPayload && question.payloadIv) {
+        const decrypted = this.cryptoService.decryptQuestionAtRest(attempt.exam.id, question.id, {
+          ciphertextWithTagBase64: question.encryptedPayload,
+          ivBase64: question.payloadIv,
+        });
+        statement = decrypted.statement;
+        optionTextById = new Map(decrypted.options.map((o) => [o.id, o.text]));
+      }
+
+      let correctSet = new Set(question.options.filter((o) => o.isCorrect).map((o) => o.id));
+      if (question.answerSecret) {
+        const secret = this.cryptoService.decryptAnswerSecret(attempt.exam.id, question.id, {
+          ciphertextWithTagBase64: question.answerSecret.encryptedSecretPayload,
+          ivBase64: question.answerSecret.secretIv,
+        });
+        correctSet = new Set(secret.correctOptionIds);
+      }
+
+      const answer = answerByQuestion.get(question.id);
+      const selectedSet = new Set(answer?.selectedOptionIds ?? []);
+      const maxMarks = Number(question.marks);
+      const awardedMarks = answer?.awardedMarks != null ? Number(answer.awardedMarks) : 0;
+
+      if (question.type === QuestionType.TEXT) {
+        writtenMax += maxMarks;
+        writtenAwarded += awardedMarks;
+      } else {
+        objectiveMax += maxMarks;
+        objectiveAwarded += awardedMarks;
+      }
+
+      const options = question.options.map((opt) => ({
+        id: opt.id,
+        text: optionTextById.get(opt.id) ?? opt.text,
+        position: opt.position,
+        isCorrect: correctSet.has(opt.id),
+        isSelected: selectedSet.has(opt.id),
+      }));
+
+      const isCorrect =
+        question.type === QuestionType.TEXT
+          ? null
+          : maxMarks > 0 && awardedMarks >= maxMarks;
+
+      return {
+        id: question.id,
+        position: idx + 1,
+        type: question.type,
+        statement,
+        maxMarks,
+        awardedMarks,
+        feedback: answer?.feedback ?? null,
+        studentAnswerText: answer?.answerText ?? null,
+        selectedOptionIds: answer?.selectedOptionIds ?? [],
+        isCorrect,
+        options,
+      };
+    });
+
+    const maximumMarks = objectiveMax + writtenMax;
+    const totalMarks = Number(attempt.totalMarks ?? objectiveAwarded + writtenAwarded);
+
+    return {
+      attemptId: attempt.id,
+      examId: attempt.exam.id,
+      examTitle: attempt.exam.title,
+      unit: attempt.exam.unit,
+      status: attempt.status,
+      submittedAt: attempt.submittedAt,
+      markedAt: attempt.markedAt,
+      markedBy: attempt.markedBy?.fullName ?? null,
+      totalMarks,
+      maximumMarks,
+      percentage: maximumMarks > 0 ? Math.round((totalMarks / maximumMarks) * 10000) / 100 : null,
+      breakdown: {
+        objectiveAwarded,
+        objectiveMax,
+        writtenAwarded,
+        writtenMax,
+      },
+      questions,
+    };
   }
 }

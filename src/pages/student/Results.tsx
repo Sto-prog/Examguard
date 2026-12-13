@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Award, BookOpen, CalendarCheck2, Clock3, TrendingUp } from 'lucide-react';
+import { Award, BookOpen, CalendarCheck2, Clock3, Eye, TrendingUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import AppShell from '../../components/shared/AppShell';
 import { examService, type StudentResult } from '../../services/exams';
 
@@ -67,6 +68,7 @@ export default function StudentResults() {
               : <><span className={`status-pill ${result.markingStatus === 'PENDING_MARKING' ? 'status-amber' : 'status-blue'}`}>{result.markingStatus === 'PENDING_MARKING' ? 'Awaiting marking' : 'Processing result'}</span><small>{result.pendingWrittenQuestions ? `${result.pendingWrittenQuestions} written question(s) left` : 'Your result is being prepared'}</small></>}
           </div>
           <span className={`result-status ${result.status === 'TERMINATED' ? 'result-status-ended' : ''}`}>{result.status === 'AUTO_SUBMITTED' ? 'Auto-submitted' : result.status === 'TERMINATED' ? 'Terminated' : result.status === 'UNDER_REVIEW' ? 'Under review' : 'Submitted'}</span>
+          {result.resultPublished ? <Link className="small-button" to={`/student/results/${result.attemptId}/review`}><Eye size={14} /> Review script</Link> : <small>Review unlocks once marked</small>}
         </article>)}</div>
         : <div className="results-empty"><span><Award size={25}/></span><h3>{filter === 'ALL' ? 'No completed examinations yet' : `No ${filter.toLowerCase()} results`}</h3><p>When you submit an examination, its marking progress and final score will appear here.</p></div>}
     </section>

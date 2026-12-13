@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, UseGuards } from '@nestjs/common';
 import { ArrayMinSize, IsArray, IsUUID } from 'class-validator';
 import { AuthGuard } from '@nestjs/passport';
 import { Role } from '@prisma/client';
@@ -19,4 +19,5 @@ export class StudentsController {
   @Post('me/units/confirm') confirm(@CurrentUser() user: AuthenticatedUser, @Body() dto: ConfirmUnitsDto) { return this.students.confirmUnits(user.id, dto.programmeUnitIds); }
   @Get('me/exams') exams(@CurrentUser() user: AuthenticatedUser) { return this.students.myExams(user.id); }
   @Get('me/results') results(@CurrentUser() user: AuthenticatedUser) { return this.students.myResults(user.id); }
+  @Get('me/results/:attemptId/review') review(@CurrentUser() user: AuthenticatedUser, @Param('attemptId') attemptId: string) { return this.students.examReview(user.id, attemptId); }
 }

@@ -8,6 +8,7 @@ import StudentDashboard from './pages/student/Dashboard';
 import MyUnits from './pages/student/MyUnits';
 import MyExams from './pages/student/MyExams';
 import StudentResults from './pages/student/Results';
+import ExamReview from './pages/student/ExamReview';
 import TakeExam from './pages/student/TakeExam';
 import LecturerRegister from './pages/lecturer/Register';
 import LecturerLogin from './pages/lecturer/Login';
@@ -21,6 +22,7 @@ import LecturerUnits from './pages/lecturer/Units';
 import QuestionBank from './pages/lecturer/QuestionBank';
 import CreateExamFromBank from './pages/lecturer/CreateExamFromBank';
 import ProfileSettings from './pages/ProfileSettings';
+import FeedbackPage from './pages/FeedbackPage';
 import AdminDashboard from './pages/admin/Dashboard';
 import AdminUsers from './pages/admin/Users';
 import AdminAcademics from './pages/admin/Academics';
@@ -61,6 +63,7 @@ function App() {
     <Route path="/admin/login" element={<AdminLogin />} />
     <Route element={<ProtectedRoute roles={['STUDENT', 'LECTURER', 'COD', 'ADMIN']} />}>
       <Route path="/account/profile" element={<ProfileSettings />} />
+      <Route path="/feedback" element={<FeedbackPage />} />
       <Route path="/help" element={<HelpCenter />} />
       <Route path="/help/articles/:slug" element={<HelpArticlePage />} />
       <Route path="/help/tickets" element={<SupportTicketsPage />} />
@@ -71,6 +74,7 @@ function App() {
       <Route path="/student/units" element={<MyUnits />} />
       <Route path="/student/exams" element={<MyExams />} />
       <Route path="/student/results" element={<StudentResults />} />
+      <Route path="/student/results/:attemptId/review" element={<ExamReview />} />
       <Route path="/student/exams/:examId/take" element={<TakeExam />} />
     </Route>
     <Route element={<ProtectedRoute roles={['LECTURER']} />}>

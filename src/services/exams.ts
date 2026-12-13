@@ -48,6 +48,49 @@ export interface StudentResult {
   attemptId: string; examId: string; examTitle: string; unit: UnitItem; status: string; submittedAt: string | null; markedAt: string | null; resultPublished: boolean; markingStatus: 'PUBLISHED' | 'PENDING_MARKING' | 'PROCESSING'; totalMarks: number | null; maximumMarks: number; percentage: number | null; pendingWrittenQuestions: number;
 }
 
+export interface StudentExamReviewOption {
+  id: string;
+  text: string;
+  position: number;
+  isCorrect: boolean;
+  isSelected: boolean;
+}
+
+export interface StudentExamReviewQuestion {
+  id: string;
+  position: number;
+  type: 'TEXT' | 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE';
+  statement: string;
+  maxMarks: number;
+  awardedMarks: number;
+  feedback: string | null;
+  studentAnswerText: string | null;
+  selectedOptionIds: string[];
+  isCorrect: boolean | null;
+  options: StudentExamReviewOption[];
+}
+
+export interface StudentExamReview {
+  attemptId: string;
+  examId: string;
+  examTitle: string;
+  unit: UnitItem;
+  status: string;
+  submittedAt: string | null;
+  markedAt: string | null;
+  markedBy: string | null;
+  totalMarks: number;
+  maximumMarks: number;
+  percentage: number | null;
+  breakdown: {
+    objectiveAwarded: number;
+    objectiveMax: number;
+    writtenAwarded: number;
+    writtenMax: number;
+  };
+  questions: StudentExamReviewQuestion[];
+}
+
 export interface AttemptSessionKeys {
   examId: string;
   attemptId: string;
@@ -69,6 +112,7 @@ export const examService = {
   confirmUnits: (programmeUnitIds: string[]) => api<StudentUnit[]>('/students/me/units/confirm', { method: 'POST', body: JSON.stringify({ programmeUnitIds }) }),
   studentExams: () => api<ExamSummary[]>('/students/me/exams'),
   studentResults: () => api<StudentResult[]>('/students/me/results'),
+  studentExamReview: (attemptId: string) => api<StudentExamReview>(`/students/me/results/${attemptId}/review`),
   examCreationOptions: () => api<LecturerExamCreationOptions>('/examinations/creation-options'),
   createExam: (data: unknown) => api('/examinations', { method: 'POST', body: JSON.stringify(data) }),
   lecturerDashboard: () => api<{ totalAssignments: number; ongoingCount: number; exams: ExamSummary[]; unitAssignments: any[]; notifications: { id: string; title: string; message: string; readAt: string | null; createdAt: string }[] }>('/lecturers/me/dashboard'),
