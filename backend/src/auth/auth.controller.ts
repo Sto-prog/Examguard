@@ -34,11 +34,19 @@ export class AuthController {
     return req.ip || req.socket?.remoteAddress || undefined;
   }
 
+  private isCrossSiteHttps() {
+    return (
+      this.config.get('NODE_ENV') === 'production' ||
+      this.config.get<string>('FRONTEND_URL', '').startsWith('https://')
+    );
+  }
+
   private cookieOptions() {
+    const crossSite = this.isCrossSiteHttps();
     return {
       httpOnly: true,
-      secure: this.config.get('NODE_ENV') === 'production',
-      sameSite: 'lax' as const,
+      secure: crossSite,
+      sameSite: (crossSite ? 'none' : 'lax') as 'none' | 'lax',
       path: '/',
       maxAge: 8 * 60 * 60 * 1000,
     };
@@ -151,10 +159,11 @@ export class AuthController {
   @Post('logout')
   @HttpCode(200)
   logout(@Res({ passthrough: true }) response: Response, @Req() _request: Request) {
+    const crossSite = this.isCrossSiteHttps();
     response.clearCookie(this.config.get<string>('COOKIE_NAME', 'examguard_token'), {
       httpOnly: true,
-      secure: this.config.get('NODE_ENV') === 'production',
-      sameSite: 'lax',
+      secure: crossSite,
+      sameSite: (crossSite ? 'none' : 'lax') as 'none' | 'lax',
       path: '/',
     });
     return { success: true };
