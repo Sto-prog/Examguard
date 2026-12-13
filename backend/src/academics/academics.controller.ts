@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, Param, Post, UseGuards } from '@nestjs/common';
-import { IsBoolean, IsDateString, IsInt, IsOptional, IsString, IsUUID, Min, MinLength } from 'class-validator';
+import { IsBoolean, IsDateString, IsInt, IsOptional, IsString, IsUUID, Min, Max, MinLength } from 'class-validator';
 import { Role } from '@prisma/client';
 import { AuthGuard } from '@nestjs/passport';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
@@ -11,7 +11,7 @@ import { AcademicsService } from './academics.service';
 class SchoolDto { @IsString() @MinLength(2) name!: string; @IsOptional() @IsString() code?: string; }
 class ProgrammeDto { @IsUUID() schoolId!: string; @IsString() @MinLength(2) name!: string; @IsOptional() @IsString() code?: string; }
 class UnitDto { @IsString() @MinLength(2) code!: string; @IsString() @MinLength(2) name!: string; @IsOptional() @IsString() description?: string; }
-class ProgrammeUnitDto { @IsUUID() programmeId!: string; @IsUUID() unitId!: string; @IsInt() @Min(1) yearOfStudy!: number; @IsOptional() @IsUUID() semesterId?: string; }
+class ProgrammeUnitDto { @IsUUID() programmeId!: string; @IsUUID() unitId!: string; @IsInt() @Min(1) @Max(4) yearOfStudy!: number; @IsOptional() @IsUUID() semesterId?: string; }
 class AcademicYearDto { @IsString() @MinLength(3) name!: string; @IsDateString() startsAt!: string; @IsDateString() endsAt!: string; @IsOptional() @IsBoolean() isCurrent?: boolean; }
 class SemesterDto { @IsUUID() academicYearId!: string; @IsString() @MinLength(2) name!: string; @IsDateString() startsAt!: string; @IsDateString() endsAt!: string; }
 

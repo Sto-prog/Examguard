@@ -27,9 +27,9 @@ export class RegisterStudentDto {
   registrationNumber!: string;
   @IsUUID() schoolId!: string;
   @IsUUID() programmeId!: string;
-  @IsInt() @Min(1) @Max(8) yearOfStudy!: number;
+  @IsInt() @Min(1) @Max(4) yearOfStudy!: number;
   @IsInt() @Min(2000) @Max(2100) academicYear!: number;
-  @IsInt() @Min(1) @Max(3) semester!: number;
+  @IsInt() @Min(1) @Max(2) semester!: number;
   @IsOptional() @IsEnum(StudentLeadershipRole) leadershipRole?: StudentLeadershipRole | null;
   @IsString() @MinLength(10) @MaxLength(72) password!: string;
 }

@@ -158,6 +158,17 @@ export class AcademicsService {
     ]);
     if (!programme || !unit) throw new NotFoundException('Programme or unit not found in this institution.');
     if (semesterId && !semester) throw new NotFoundException('Semester not found in this institution.');
+    if (yearOfStudy < 1 || yearOfStudy > 4) {
+      throw new ConflictException('Year of study must be between Year 1 and Year 4.');
+    }
+    if (semesterId) {
+      const existingCount = await this.prisma.programmeUnit.count({
+        where: { programmeId, yearOfStudy, semesterId, NOT: { unitId } },
+      });
+      if (existingCount >= 6) {
+        throw new ConflictException('A programme cannot exceed 6 units per year and semester.');
+      }
+    }
     return this.prisma.programmeUnit.upsert({
       where: { programmeId_unitId_yearOfStudy: { programmeId, unitId, yearOfStudy } },
       update: { semesterId },

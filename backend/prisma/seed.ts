@@ -1778,27 +1778,27 @@ async function main() {
   const programmeSpecs = [
     // School of Computing and Informatics (SCI)
     { code: 'CT201', name: 'Bachelor of Science in Computer Science', schoolCode: 'SCI' },
-    { code: 'CT202', name: 'Bachelor of Science in Information Technology', schoolCode: 'SCI' },
-    { code: 'CT203', name: 'Bachelor of Science in Computer Security and Forensics', schoolCode: 'SCI' },
+    { code: 'CT203', name: 'Bachelor of Science in Computer Technology', schoolCode: 'SCI' },
+    { code: 'CT206', name: 'Bachelor of Science in Information Technology', schoolCode: 'SCI' },
     { code: 'CT204', name: 'Bachelor of Science in Data Science', schoolCode: 'SCI' },
-    { code: 'CT205', name: 'Bachelor of Science in Computer Technology', schoolCode: 'SCI' },
+    { code: 'CT206', name: 'Bachelor of Science in Computer Security and Forensics', schoolCode: 'SCI' },
 
     // School of Engineering and Architecture (SEA)
-    { code: 'EG201', name: 'Bachelor of Technology in Electrical and Electronic Engineering', schoolCode: 'SEA' },
+    { code: 'EG209', name: 'Bachelor of Technology in Civil Engineering', schoolCode: 'SEA' },
     { code: 'EG202', name: 'Bachelor of Technology in Mechanical Engineering', schoolCode: 'SEA' },
-    { code: 'EG203', name: 'Bachelor of Technology in Civil Engineering', schoolCode: 'SEA' },
+    { code: 'EG209', name: 'Bachelor of Technology in Electrical and Electronic Engineering', schoolCode: 'SEA' },
 
     // School of Business and Economics (SBE)
-    { code: 'BE201', name: 'Bachelor of Commerce (Finance and Accounting)', schoolCode: 'SBE' },
-    { code: 'BE202', name: 'Bachelor of Science in Economics', schoolCode: 'SBE' },
+    { code: 'BS203', name: 'Bachelor of Commerce (Finance and Accounting)', schoolCode: 'SBE' },
+    { code: 'BS207', name: 'Bachelor of Science in Economics', schoolCode: 'SBE' },
 
     // School of Pure and Applied Sciences (SPAS)
-    { code: 'AS201', name: 'Bachelor of Science in Actuarial Science', schoolCode: 'SPAS' },
-    { code: 'AS202', name: 'Bachelor of Science in Mathematics and Computer Science', schoolCode: 'SPAS' },
+    { code: 'SC204', name: 'Bachelor of Science in Actuarial Science', schoolCode: 'SPAS' },
+    { code: 'SC205', name: 'Bachelor of Science in Mathematics and Computer Science', schoolCode: 'SPAS' },
 
     // School of Health Sciences (SHS)
     { code: 'HS201', name: 'Bachelor of Science in Public Health', schoolCode: 'SHS' },
-    { code: 'HS202', name: 'Bachelor of Science in Nursing', schoolCode: 'SHS' },
+    { code: 'NS201', name: 'Bachelor of Science in Nursing', schoolCode: 'SHS' },
   ];
 
   const programmesByCode = new Map<string, { id: string; code: string; name: string; schoolId: string; schoolCode: string }>();
@@ -2112,62 +2112,62 @@ async function main() {
     { key: 'CT201-CSF3302', programmeCode: 'CT201', unitCode: 'CSF 3302', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
 
     // B.Sc. Information Technology (CT202)
-    { key: 'CT202-CCS3201', programmeCode: 'CT202', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
-    { key: 'CT202-CIT3203', programmeCode: 'CT202', unitCode: 'CIT 3203', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
-    { key: 'CT202-CCS3301', programmeCode: 'CT202', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
-    { key: 'CT202-CCS3307', programmeCode: 'CT202', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-110', band: 'FAILING', highAlerts: 2 },
+    { key: 'CT203-CCS3201', programmeCode: 'CT203', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
+    { key: 'CT203-CIT3203', programmeCode: 'CT203', unitCode: 'CIT 3203', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
+    { key: 'CT203-CCS3301', programmeCode: 'CT203', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
+    { key: 'CT203-CCS3307', programmeCode: 'CT203', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-110', band: 'FAILING', highAlerts: 2 },
 
     // B.Sc. Computer Security and Forensics (CT203)
-    { key: 'CT203-CSF3302', programmeCode: 'CT203', unitCode: 'CSF 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
-    { key: 'CT203-CSF3305', programmeCode: 'CT203', unitCode: 'CSF 3305', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-109', band: 'AVERAGE' },
-    { key: 'CT203-CCS3304', programmeCode: 'CT203', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
-    { key: 'CT203-CCS3307', programmeCode: 'CT203', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
+    { key: 'CT206-CSF3302', programmeCode: 'CT206', unitCode: 'CSF 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+    { key: 'CT206-CSF3305', programmeCode: 'CT206', unitCode: 'CSF 3305', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-109', band: 'AVERAGE' },
+    { key: 'CT206-CCS3304', programmeCode: 'CT206', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
+    { key: 'CT206-CCS3307', programmeCode: 'CT206', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
 
     // B.Sc. Data Science (CT204)
     { key: 'CT204-CDS3301', programmeCode: 'CT204', unitCode: 'CDS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
     { key: 'CT204-CCS3301', programmeCode: 'CT204', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-108', band: 'EXCELLING' },
 
     // B.Sc. Computer Technology (CT205)
-    { key: 'CT205-CCT3204', programmeCode: 'CT205', unitCode: 'CCT 3204', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
-    { key: 'CT205-CCS3201', programmeCode: 'CT205', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-106', band: 'FAILING' },
-    { key: 'CT205-CCS3304', programmeCode: 'CT205', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: null, band: 'UPCOMING_ONLY' },
+    { key: 'CT202-CCT3204', programmeCode: 'CT202', unitCode: 'CCT 3204', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
+    { key: 'CT202-CCS3201', programmeCode: 'CT202', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-106', band: 'FAILING' },
+    { key: 'CT202-CCS3304', programmeCode: 'CT202', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: null, band: 'UPCOMING_ONLY' },
 
     // =====================================================================
     // SCHOOL OF ENGINEERING AND ARCHITECTURE (SEA)
     // =====================================================================
     // B.Tech. Electrical and Electronic Engineering (EG201)
-    { key: 'EG201-EEE3201', programmeCode: 'EG201', unitCode: 'EEE 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-201', band: 'EXCELLING' },
-    { key: 'EG201-EME3201', programmeCode: 'EG201', unitCode: 'EME 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-204', band: 'FAILING', highAlerts: 1 },
-    { key: 'EG201-EEE3302', programmeCode: 'EG201', unitCode: 'EEE 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-202', band: 'EXCELLING' },
+    { key: 'EG209-EEE3201', programmeCode: 'EG209', unitCode: 'EEE 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-201', band: 'EXCELLING' },
+    { key: 'EG209-EME3201', programmeCode: 'EG209', unitCode: 'EME 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-204', band: 'FAILING', highAlerts: 1 },
+    { key: 'EG209-EEE3302', programmeCode: 'EG209', unitCode: 'EEE 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-202', band: 'EXCELLING' },
 
     // B.Tech. Mechanical Engineering (EG202)
     { key: 'EG202-EME3201', programmeCode: 'EG202', unitCode: 'EME 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-203', band: 'EXCELLING' },
     { key: 'EG202-EME3304', programmeCode: 'EG202', unitCode: 'EME 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-203', band: 'AVERAGE' },
 
     // B.Tech. Civil Engineering (EG203)
-    { key: 'EG203-ECE3202', programmeCode: 'EG203', unitCode: 'ECE 3202', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-201', band: 'EXCELLING' },
+    { key: 'EG201-ECE3202', programmeCode: 'EG201', unitCode: 'ECE 3202', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-201', band: 'EXCELLING' },
 
     // =====================================================================
     // SCHOOL OF BUSINESS AND ECONOMICS (SBE)
     // =====================================================================
     // Bachelor of Commerce (BE201)
-    { key: 'BE201-BFC3201', programmeCode: 'BE201', unitCode: 'BFC 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-302', band: 'EXCELLING' },
-    { key: 'BE201-BFC3302', programmeCode: 'BE201', unitCode: 'BFC 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-301', band: 'EXCELLING' },
+    { key: 'BS203-BFC3201', programmeCode: 'BS203', unitCode: 'BFC 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-302', band: 'EXCELLING' },
+    { key: 'BS203-BFC3302', programmeCode: 'BS203', unitCode: 'BFC 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-301', band: 'EXCELLING' },
 
     // B.Sc. Economics (BE202)
-    { key: 'BE202-BEC3204', programmeCode: 'BE202', unitCode: 'BEC 3204', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-301', band: 'AVERAGE' },
-    { key: 'BE202-BFC3302', programmeCode: 'BE202', unitCode: 'BFC 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-303', band: 'FAILING', highAlerts: 1 },
+    { key: 'BS207-BEC3204', programmeCode: 'BS207', unitCode: 'BEC 3204', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-301', band: 'AVERAGE' },
+    { key: 'BS207-BFC3302', programmeCode: 'BS207', unitCode: 'BFC 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-303', band: 'FAILING', highAlerts: 1 },
 
     // =====================================================================
     // SCHOOL OF PURE AND APPLIED SCIENCES (SPAS)
     // =====================================================================
     // B.Sc. Actuarial Science (AS201)
-    { key: 'AS201-SMA3201', programmeCode: 'AS201', unitCode: 'SMA 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-401', band: 'EXCELLING' },
-    { key: 'AS201-SAS3301', programmeCode: 'AS201', unitCode: 'SAS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-402', band: 'EXCELLING' },
+    { key: 'SC204-SMA3201', programmeCode: 'SC204', unitCode: 'SMA 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-401', band: 'EXCELLING' },
+    { key: 'SC204-SAS3301', programmeCode: 'SC204', unitCode: 'SAS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-402', band: 'EXCELLING' },
 
     // B.Sc. Mathematics and Computer Science (AS202)
-    { key: 'AS202-SMA3201', programmeCode: 'AS202', unitCode: 'SMA 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-403', band: 'FAILING' },
-    { key: 'AS202-SMA3302', programmeCode: 'AS202', unitCode: 'SMA 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-401', band: 'AVERAGE' },
+    { key: 'SC205-SMA3201', programmeCode: 'SC205', unitCode: 'SMA 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-403', band: 'FAILING' },
+    { key: 'SC205-SMA3302', programmeCode: 'SC205', unitCode: 'SMA 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-401', band: 'AVERAGE' },
 
     // =====================================================================
     // SCHOOL OF HEALTH SCIENCES (SHS)
@@ -2177,8 +2177,8 @@ async function main() {
     { key: 'HS201-HPH3303', programmeCode: 'HS201', unitCode: 'HPH 3303', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-501', band: 'EXCELLING' },
 
     // B.Sc. Nursing (HS202)
-    { key: 'HS202-HPH3201', programmeCode: 'HS202', unitCode: 'HPH 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-502', band: 'AVERAGE' },
-    { key: 'HS202-HNS3202', programmeCode: 'HS202', unitCode: 'HNS 3202', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-502', band: 'EXCELLING' },
+    { key: 'NS201-HPH3201', programmeCode: 'NS201', unitCode: 'HPH 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-502', band: 'AVERAGE' },
+    { key: 'NS201-HNS3202', programmeCode: 'NS201', unitCode: 'HNS 3202', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-502', band: 'EXCELLING' },
   ];
 
   const programmeUnitsByKey = new Map<
@@ -2317,26 +2317,26 @@ async function main() {
     { regNo: 'CT201/112306/24', fullName: 'Beatrice Makena Gitonga', email: 'beatrice.gitonga@students.must.ac.ke', phone: '+254711201106', programmeCode: 'CT201', yearOfStudy: 2, leadershipRole: null },
 
     // CT202 Year 3 (6 students)
-    { regNo: 'CT202/109114/23', fullName: 'Daniel Mwenda Kobia', email: 'daniel.kobia@students.must.ac.ke', phone: '+254711202001', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT202/109115/23', fullName: 'Cynthia Njeri Maina', email: 'cynthia.maina@students.must.ac.ke', phone: '+254711202002', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT202/109116/23', fullName: 'Patrick Barasa Wekesa', email: 'patrick.wekesa@students.must.ac.ke', phone: '+254711202003', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT202/109117/23', fullName: 'Irene Nkirote Mutembei', email: 'irene.mutembei@students.must.ac.ke', phone: '+254711202004', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT202/109118/23', fullName: 'George Omondi Onyango', email: 'george.onyango@students.must.ac.ke', phone: '+254711202005', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT202/109119/23', fullName: 'Purity Mukami Muriuki', email: 'purity.muriuki@students.must.ac.ke', phone: '+254711202006', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT203/109114/23', fullName: 'Daniel Mwenda Kobia', email: 'daniel.kobia@students.must.ac.ke', phone: '+254711202001', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'CT203/109115/23', fullName: 'Cynthia Njeri Maina', email: 'cynthia.maina@students.must.ac.ke', phone: '+254711202002', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT203/109116/23', fullName: 'Patrick Barasa Wekesa', email: 'patrick.wekesa@students.must.ac.ke', phone: '+254711202003', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT203/109117/23', fullName: 'Irene Nkirote Mutembei', email: 'irene.mutembei@students.must.ac.ke', phone: '+254711202004', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT203/109118/23', fullName: 'George Omondi Onyango', email: 'george.onyango@students.must.ac.ke', phone: '+254711202005', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT203/109119/23', fullName: 'Purity Mukami Muriuki', email: 'purity.muriuki@students.must.ac.ke', phone: '+254711202006', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
 
     // CT202 Year 2 (4 students)
-    { regNo: 'CT202/113401/24', fullName: 'Alex Kimani Ndungu', email: 'alex.ndungu@students.must.ac.ke', phone: '+254711202101', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT202/113402/24', fullName: 'Joan Jepkorir Ruto', email: 'joan.ruto@students.must.ac.ke', phone: '+254711202102', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT202/113403/24', fullName: 'Eric Wambua Musyoka', email: 'eric.musyoka@students.must.ac.ke', phone: '+254711202103', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT202/113404/24', fullName: 'Naomi Wairimu Kariuki', email: 'naomi.kariuki@students.must.ac.ke', phone: '+254711202104', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'CT203/113401/24', fullName: 'Alex Kimani Ndungu', email: 'alex.ndungu@students.must.ac.ke', phone: '+254711202101', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'CT203/113402/24', fullName: 'Joan Jepkorir Ruto', email: 'joan.ruto@students.must.ac.ke', phone: '+254711202102', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'CT203/113403/24', fullName: 'Eric Wambua Musyoka', email: 'eric.musyoka@students.must.ac.ke', phone: '+254711202103', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'CT203/113404/24', fullName: 'Naomi Wairimu Kariuki', email: 'naomi.kariuki@students.must.ac.ke', phone: '+254711202104', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: null },
 
     // CT203 Year 3 (6 students)
-    { regNo: 'CT203/110205/23', fullName: 'Emmanuel Kiplagat Tanui', email: 'emmanuel.tanui@students.must.ac.ke', phone: '+254711203001', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT203/110206/23', fullName: 'Brenda Auma Owino', email: 'brenda.owino@students.must.ac.ke', phone: '+254711203002', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP_ASSISTANT },
-    { regNo: 'CT203/110207/23', fullName: 'Kelvin Mutethia Kaaria', email: 'kelvin.kaaria@students.must.ac.ke', phone: '+254711203003', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT203/110208/23', fullName: 'Abigael Chebet Langat', email: 'abigael.langat@students.must.ac.ke', phone: '+254711203004', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT203/110209/23', fullName: 'Martin Gichuki Wachira', email: 'martin.wachira@students.must.ac.ke', phone: '+254711203005', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT203/110210/23', fullName: 'Doreen Kendi Mugambi', email: 'doreen.mugambi@students.must.ac.ke', phone: '+254711203006', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT206/110205/23', fullName: 'Emmanuel Kiplagat Tanui', email: 'emmanuel.tanui@students.must.ac.ke', phone: '+254711203001', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'CT206/110206/23', fullName: 'Brenda Auma Owino', email: 'brenda.owino@students.must.ac.ke', phone: '+254711203002', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP_ASSISTANT },
+    { regNo: 'CT206/110207/23', fullName: 'Kelvin Mutethia Kaaria', email: 'kelvin.kaaria@students.must.ac.ke', phone: '+254711203003', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT206/110208/23', fullName: 'Abigael Chebet Langat', email: 'abigael.langat@students.must.ac.ke', phone: '+254711203004', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT206/110209/23', fullName: 'Martin Gichuki Wachira', email: 'martin.wachira@students.must.ac.ke', phone: '+254711203005', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT206/110210/23', fullName: 'Doreen Kendi Mugambi', email: 'doreen.mugambi@students.must.ac.ke', phone: '+254711203006', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
 
     // CT204 Year 3 (5 students)
     { regNo: 'CT204/111310/23', fullName: 'Victorine Nyaboke Ombati', email: 'victorine.ombati@students.must.ac.ke', phone: '+254711204001', programmeCode: 'CT204', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
@@ -2346,28 +2346,28 @@ async function main() {
     { regNo: 'CT204/111314/23', fullName: 'Gloria Makena Kirimi', email: 'gloria.kirimi@students.must.ac.ke', phone: '+254711204005', programmeCode: 'CT204', yearOfStudy: 3, leadershipRole: null },
 
     // CT205 Year 2 & Year 3 (7 students)
-    { regNo: 'CT205/114501/24', fullName: 'Kelvin Mwangi Thuo', email: 'kelvin.thuo@students.must.ac.ke', phone: '+254711205001', programmeCode: 'CT205', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT205/114502/24', fullName: 'Hellen Nduta Macharia', email: 'hellen.macharia@students.must.ac.ke', phone: '+254711205002', programmeCode: 'CT205', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT205/114503/24', fullName: 'David Odhiambo Okoth', email: 'david.okoth@students.must.ac.ke', phone: '+254711205003', programmeCode: 'CT205', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT205/114504/24', fullName: 'Lilian Kanana Murithi', email: 'lilian.murithi@students.must.ac.ke', phone: '+254711205004', programmeCode: 'CT205', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT205/109501/23', fullName: 'Josephine Muthoni Kinyanjui', email: 'josephine.kinyanjui@students.must.ac.ke', phone: '+254711205101', programmeCode: 'CT205', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT205/109502/23', fullName: 'Evans Kiprop Cheruiyot', email: 'evans.cheruiyot@students.must.ac.ke', phone: '+254711205102', programmeCode: 'CT205', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT205/109503/23', fullName: 'Winnie Achieng Otieno', email: 'winnie.otieno@students.must.ac.ke', phone: '+254711205103', programmeCode: 'CT205', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT202/114501/24', fullName: 'Kelvin Mwangi Thuo', email: 'kelvin.thuo@students.must.ac.ke', phone: '+254711205001', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'CT202/114502/24', fullName: 'Hellen Nduta Macharia', email: 'hellen.macharia@students.must.ac.ke', phone: '+254711205002', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'CT202/114503/24', fullName: 'David Odhiambo Okoth', email: 'david.okoth@students.must.ac.ke', phone: '+254711205003', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'CT202/114504/24', fullName: 'Lilian Kanana Murithi', email: 'lilian.murithi@students.must.ac.ke', phone: '+254711205004', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'CT202/109501/23', fullName: 'Josephine Muthoni Kinyanjui', email: 'josephine.kinyanjui@students.must.ac.ke', phone: '+254711205101', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'CT202/109502/23', fullName: 'Evans Kiprop Cheruiyot', email: 'evans.cheruiyot@students.must.ac.ke', phone: '+254711205102', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'CT202/109503/23', fullName: 'Winnie Achieng Otieno', email: 'winnie.otieno@students.must.ac.ke', phone: '+254711205103', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
 
     // =====================================================================
     // SCHOOL OF ENGINEERING AND ARCHITECTURE (SEA — 16 students)
     // =====================================================================
     // EG201 Year 2 (4 students)
-    { regNo: 'EG201/115101/24', fullName: 'Allan Kibet Cheruiyot', email: 'allan.cheruiyot@students.must.ac.ke', phone: '+254711301001', programmeCode: 'EG201', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'EG201/115102/24', fullName: 'Millicent Wanjiru Kamau', email: 'millicent.kamau@students.must.ac.ke', phone: '+254711301002', programmeCode: 'EG201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'EG201/115103/24', fullName: 'Stephen Musyoka Kyalo', email: 'stephen.kyalo@students.must.ac.ke', phone: '+254711301003', programmeCode: 'EG201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'EG201/115104/24', fullName: 'Joyce Atieno Ouma', email: 'joyce.ouma@students.must.ac.ke', phone: '+254711301004', programmeCode: 'EG201', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'EG209/115101/24', fullName: 'Allan Kibet Cheruiyot', email: 'allan.cheruiyot@students.must.ac.ke', phone: '+254711301001', programmeCode: 'EG209', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'EG209/115102/24', fullName: 'Millicent Wanjiru Kamau', email: 'millicent.kamau@students.must.ac.ke', phone: '+254711301002', programmeCode: 'EG209', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'EG209/115103/24', fullName: 'Stephen Musyoka Kyalo', email: 'stephen.kyalo@students.must.ac.ke', phone: '+254711301003', programmeCode: 'EG209', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'EG209/115104/24', fullName: 'Joyce Atieno Ouma', email: 'joyce.ouma@students.must.ac.ke', phone: '+254711301004', programmeCode: 'EG209', yearOfStudy: 2, leadershipRole: null },
 
     // EG201 Year 3 (4 students)
-    { regNo: 'EG201/105201/23', fullName: 'Kelvin Mutua Kilonzo', email: 'kelvin.kilonzo@students.must.ac.ke', phone: '+254711301101', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'EG201/105202/23', fullName: 'Nancy Chemutai Rotich', email: 'nancy.rotich@students.must.ac.ke', phone: '+254711301102', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'EG201/105203/23', fullName: 'Brian Kimutai Ngeno', email: 'brian.ngeno@students.must.ac.ke', phone: '+254711301103', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'EG201/105204/23', fullName: 'Rosemary Mwende Muli', email: 'rosemary.muli@students.must.ac.ke', phone: '+254711301104', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'EG209/105201/23', fullName: 'Kelvin Mutua Kilonzo', email: 'kelvin.kilonzo@students.must.ac.ke', phone: '+254711301101', programmeCode: 'EG209', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'EG209/105202/23', fullName: 'Nancy Chemutai Rotich', email: 'nancy.rotich@students.must.ac.ke', phone: '+254711301102', programmeCode: 'EG209', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'EG209/105203/23', fullName: 'Brian Kimutai Ngeno', email: 'brian.ngeno@students.must.ac.ke', phone: '+254711301103', programmeCode: 'EG209', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'EG209/105204/23', fullName: 'Rosemary Mwende Muli', email: 'rosemary.muli@students.must.ac.ke', phone: '+254711301104', programmeCode: 'EG209', yearOfStudy: 3, leadershipRole: null },
 
     // EG202 Year 2 & Year 3 (4 students)
     { regNo: 'EG202/115301/24', fullName: 'Francis Ochieng Otieno', email: 'francis.otieno@students.must.ac.ke', phone: '+254711302001', programmeCode: 'EG202', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
@@ -2376,46 +2376,46 @@ async function main() {
     { regNo: 'EG202/105302/23', fullName: 'Annastacia Kanini Ndambuki', email: 'annastacia.ndambuki@students.must.ac.ke', phone: '+254711302102', programmeCode: 'EG202', yearOfStudy: 3, leadershipRole: null },
 
     // EG203 Year 3 (4 students)
-    { regNo: 'EG203/105401/23', fullName: 'Martin Mwangi Waweru', email: 'martin.waweru@students.must.ac.ke', phone: '+254711303001', programmeCode: 'EG203', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'EG203/105402/23', fullName: 'Priscilla Cherono Bii', email: 'priscilla.bii@students.must.ac.ke', phone: '+254711303002', programmeCode: 'EG203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'EG203/105403/23', fullName: 'Anthony Wekesa Simiyu', email: 'anthony.simiyu@students.must.ac.ke', phone: '+254711303003', programmeCode: 'EG203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'EG203/105404/23', fullName: 'Evelyn Mukiri Bundi', email: 'evelyn.bundi@students.must.ac.ke', phone: '+254711303004', programmeCode: 'EG203', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'EG201/105401/23', fullName: 'Martin Mwangi Waweru', email: 'martin.waweru@students.must.ac.ke', phone: '+254711303001', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'EG201/105402/23', fullName: 'Priscilla Cherono Bii', email: 'priscilla.bii@students.must.ac.ke', phone: '+254711303002', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'EG201/105403/23', fullName: 'Anthony Wekesa Simiyu', email: 'anthony.simiyu@students.must.ac.ke', phone: '+254711303003', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'EG201/105404/23', fullName: 'Evelyn Mukiri Bundi', email: 'evelyn.bundi@students.must.ac.ke', phone: '+254711303004', programmeCode: 'EG201', yearOfStudy: 3, leadershipRole: null },
 
     // =====================================================================
     // SCHOOL OF BUSINESS AND ECONOMICS (SBE — 10 students)
     // =====================================================================
     // BE201 Year 2 (3 students)
-    { regNo: 'BE201/116101/24', fullName: 'Caroline Wanjiku Njuguna', email: 'caroline.njuguna@students.must.ac.ke', phone: '+254711401001', programmeCode: 'BE201', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'BE201/116102/24', fullName: 'Victor Odhiambo Oloo', email: 'victor.oloo@students.must.ac.ke', phone: '+254711401002', programmeCode: 'BE201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'BE201/116103/24', fullName: 'Ruth Jepchumba Koech', email: 'ruth.koech@students.must.ac.ke', phone: '+254711401003', programmeCode: 'BE201', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'BS203/116101/24', fullName: 'Caroline Wanjiku Njuguna', email: 'caroline.njuguna@students.must.ac.ke', phone: '+254711401001', programmeCode: 'BS203', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'BS203/116102/24', fullName: 'Victor Odhiambo Oloo', email: 'victor.oloo@students.must.ac.ke', phone: '+254711401002', programmeCode: 'BS203', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'BS203/116103/24', fullName: 'Ruth Jepchumba Koech', email: 'ruth.koech@students.must.ac.ke', phone: '+254711401003', programmeCode: 'BS203', yearOfStudy: 2, leadershipRole: null },
 
     // BE201 Year 3 (3 students)
-    { regNo: 'BE201/106101/23', fullName: 'Pauline Njeri Mbugua', email: 'pauline.mbugua@students.must.ac.ke', phone: '+254711401101', programmeCode: 'BE201', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'BE201/106102/23', fullName: 'Kenneth Kiptoo Sang', email: 'kenneth.sang@students.must.ac.ke', phone: '+254711401102', programmeCode: 'BE201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'BE201/106103/23', fullName: 'Stella Kathure Kobia', email: 'stella.kobia@students.must.ac.ke', phone: '+254711401103', programmeCode: 'BE201', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'BS203/106101/23', fullName: 'Pauline Njeri Mbugua', email: 'pauline.mbugua@students.must.ac.ke', phone: '+254711401101', programmeCode: 'BS203', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'BS203/106102/23', fullName: 'Kenneth Kiptoo Sang', email: 'kenneth.sang@students.must.ac.ke', phone: '+254711401102', programmeCode: 'BS203', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'BS203/106103/23', fullName: 'Stella Kathure Kobia', email: 'stella.kobia@students.must.ac.ke', phone: '+254711401103', programmeCode: 'BS203', yearOfStudy: 3, leadershipRole: null },
 
     // BE202 Year 3 (4 students)
-    { regNo: 'BE202/106201/23', fullName: 'Lawrence Omondi Onyango', email: 'lawrence.onyango@students.must.ac.ke', phone: '+254711402001', programmeCode: 'BE202', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'BE202/106202/23', fullName: 'Diana Chepkirui Towett', email: 'diana.towett@students.must.ac.ke', phone: '+254711402002', programmeCode: 'BE202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'BE202/106203/23', fullName: 'Simon Muriuki Irungu', email: 'simon.irungu@students.must.ac.ke', phone: '+254711402003', programmeCode: 'BE202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'BE202/106204/23', fullName: 'Jackline Moraa Nyambane', email: 'jackline.nyambane@students.must.ac.ke', phone: '+254711402004', programmeCode: 'BE202', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'BS207/106201/23', fullName: 'Lawrence Omondi Onyango', email: 'lawrence.onyango@students.must.ac.ke', phone: '+254711402001', programmeCode: 'BS207', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'BS207/106202/23', fullName: 'Diana Chepkirui Towett', email: 'diana.towett@students.must.ac.ke', phone: '+254711402002', programmeCode: 'BS207', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'BS207/106203/23', fullName: 'Simon Muriuki Irungu', email: 'simon.irungu@students.must.ac.ke', phone: '+254711402003', programmeCode: 'BS207', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'BS207/106204/23', fullName: 'Jackline Moraa Nyambane', email: 'jackline.nyambane@students.must.ac.ke', phone: '+254711402004', programmeCode: 'BS207', yearOfStudy: 3, leadershipRole: null },
 
     // =====================================================================
     // SCHOOL OF PURE AND APPLIED SCIENCES (SPAS — 10 students)
     // =====================================================================
     // AS201 Year 2 & Year 3 (5 students)
-    { regNo: 'AS201/117101/24', fullName: 'Brenda Chebet Kipkemoi', email: 'brenda.kipkemoi@students.must.ac.ke', phone: '+254711501001', programmeCode: 'AS201', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'AS201/117102/24', fullName: 'Michael Njoroge Gitau', email: 'michael.gitau@students.must.ac.ke', phone: '+254711501002', programmeCode: 'AS201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'AS201/107101/23', fullName: 'Grace Wambui Macharia', email: 'grace.macharia@students.must.ac.ke', phone: '+254711501101', programmeCode: 'AS201', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'AS201/107102/23', fullName: 'Felix Kiprono Rono', email: 'felix.rono@students.must.ac.ke', phone: '+254711501102', programmeCode: 'AS201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'AS201/107103/23', fullName: 'Teresia Ndunge Mutiso', email: 'teresia.mutiso@students.must.ac.ke', phone: '+254711501103', programmeCode: 'AS201', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'SC204/117101/24', fullName: 'Brenda Chebet Kipkemoi', email: 'brenda.kipkemoi@students.must.ac.ke', phone: '+254711501001', programmeCode: 'SC204', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'SC204/117102/24', fullName: 'Michael Njoroge Gitau', email: 'michael.gitau@students.must.ac.ke', phone: '+254711501002', programmeCode: 'SC204', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'SC204/107101/23', fullName: 'Grace Wambui Macharia', email: 'grace.macharia@students.must.ac.ke', phone: '+254711501101', programmeCode: 'SC204', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'SC204/107102/23', fullName: 'Felix Kiprono Rono', email: 'felix.rono@students.must.ac.ke', phone: '+254711501102', programmeCode: 'SC204', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'SC204/107103/23', fullName: 'Teresia Ndunge Mutiso', email: 'teresia.mutiso@students.must.ac.ke', phone: '+254711501103', programmeCode: 'SC204', yearOfStudy: 3, leadershipRole: null },
 
     // AS202 Year 2 & Year 3 (5 students)
-    { regNo: 'AS202/117201/24', fullName: 'Johnstone Wafula Nekesa', email: 'johnstone.nekesa@students.must.ac.ke', phone: '+254711502001', programmeCode: 'AS202', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'AS202/117202/24', fullName: 'Sandra Akoth Opiyo', email: 'sandra.opiyo@students.must.ac.ke', phone: '+254711502002', programmeCode: 'AS202', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'AS202/107201/23', fullName: 'Benson Kinyua Mutembei', email: 'benson.mutembei@students.must.ac.ke', phone: '+254711502101', programmeCode: 'AS202', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'AS202/107202/23', fullName: 'Winfred Nyokabi Kimani', email: 'winfred.kimani@students.must.ac.ke', phone: '+254711502102', programmeCode: 'AS202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'AS202/107203/23', fullName: 'Ezekiel Kiplimo Tanui', email: 'ezekiel.tanui@students.must.ac.ke', phone: '+254711502103', programmeCode: 'AS202', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'SC205/117201/24', fullName: 'Johnstone Wafula Nekesa', email: 'johnstone.nekesa@students.must.ac.ke', phone: '+254711502001', programmeCode: 'SC205', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'SC205/117202/24', fullName: 'Sandra Akoth Opiyo', email: 'sandra.opiyo@students.must.ac.ke', phone: '+254711502002', programmeCode: 'SC205', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'SC205/107201/23', fullName: 'Benson Kinyua Mutembei', email: 'benson.mutembei@students.must.ac.ke', phone: '+254711502101', programmeCode: 'SC205', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'SC205/107202/23', fullName: 'Winfred Nyokabi Kimani', email: 'winfred.kimani@students.must.ac.ke', phone: '+254711502102', programmeCode: 'SC205', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'SC205/107203/23', fullName: 'Ezekiel Kiplimo Tanui', email: 'ezekiel.tanui@students.must.ac.ke', phone: '+254711502103', programmeCode: 'SC205', yearOfStudy: 3, leadershipRole: null },
 
     // =====================================================================
     // SCHOOL OF HEALTH SCIENCES (SHS — 10 students)
@@ -2428,11 +2428,11 @@ async function main() {
     { regNo: 'HS201/108103/23', fullName: 'Salome Chepkoech Korir', email: 'salome.korir@students.must.ac.ke', phone: '+254711601103', programmeCode: 'HS201', yearOfStudy: 3, leadershipRole: null },
 
     // HS202 Year 2 & Year 3 (5 students)
-    { regNo: 'HS202/118201/24', fullName: 'Miriam Nkirote Mugambi', email: 'miriam.mugambi@students.must.ac.ke', phone: '+254711602001', programmeCode: 'HS202', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'HS202/118202/24', fullName: 'David Kiplangat Koech', email: 'david.koech@students.must.ac.ke', phone: '+254711602002', programmeCode: 'HS202', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'HS202/108201/23', fullName: 'Zipporah Nyambura Mwangi', email: 'zipporah.mwangi@students.must.ac.ke', phone: '+254711602101', programmeCode: 'HS202', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'HS202/108202/23', fullName: 'Caleb Omondi Owino', email: 'caleb.owino@students.must.ac.ke', phone: '+254711602102', programmeCode: 'HS202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'HS202/108203/23', fullName: 'Rebecca Jepkorir Chelimo', email: 'rebecca.chelimo@students.must.ac.ke', phone: '+254711602103', programmeCode: 'HS202', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'NS201/118201/24', fullName: 'Miriam Nkirote Mugambi', email: 'miriam.mugambi@students.must.ac.ke', phone: '+254711602001', programmeCode: 'NS201', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'NS201/118202/24', fullName: 'David Kiplangat Koech', email: 'david.koech@students.must.ac.ke', phone: '+254711602002', programmeCode: 'NS201', yearOfStudy: 2, leadershipRole: null },
+    { regNo: 'NS201/108201/23', fullName: 'Zipporah Nyambura Mwangi', email: 'zipporah.mwangi@students.must.ac.ke', phone: '+254711602101', programmeCode: 'NS201', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
+    { regNo: 'NS201/108202/23', fullName: 'Caleb Omondi Owino', email: 'caleb.owino@students.must.ac.ke', phone: '+254711602102', programmeCode: 'NS201', yearOfStudy: 3, leadershipRole: null },
+    { regNo: 'NS201/108203/23', fullName: 'Rebecca Jepkorir Chelimo', email: 'rebecca.chelimo@students.must.ac.ke', phone: '+254711602103', programmeCode: 'NS201', yearOfStudy: 3, leadershipRole: null },
   ];
 
   const studentsByCohort = new Map<
@@ -2798,8 +2798,8 @@ async function main() {
   // 12. Seed live RELEASED exams across schools so students can sit an active exam right away
   const liveOfferings = [
     { key: 'CT201-CCS3301', title: 'CCS 3301 — Live End-of-Semester Practical & Theory Exam' },
-    { key: 'EG201-EEE3302', title: 'EEE 3302 — Live Power Systems Protection Assessment' },
-    { key: 'BE201-BFC3302', title: 'BFC 3302 — Live Corporate Finance Valuation Exam' },
+    { key: 'EG209-EEE3302', title: 'EEE 3302 — Live Power Systems Protection Assessment' },
+    { key: 'BS203-BFC3302', title: 'BFC 3302 — Live Corporate Finance Valuation Exam' },
   ];
 
   for (const liveSpec of liveOfferings) {

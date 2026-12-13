@@ -45,6 +45,11 @@ export const MUST_COURSE_CODES: Record<string, string> = {
   'BSc in Information Science': 'CT205',
   'Information Science': 'CT205',
   'BSc Computer Security and Forensics': 'CT206',
+  'Bachelor of Science in Computer Science': 'CT201',
+  'Bachelor of Science in Data Science': 'CT204',
+  'Bachelor of Science in Computer Security and Forensics': 'CT206',
+  'Bachelor of Science in Public Health': 'HS201',
+  'Bachelor of Science in Nursing': 'NS201',
   'BSc in Computer Security and Forensics': 'CT206',
   'Computer Security and Forensics': 'CT206',
   'Computer Forensics': 'CT206',
@@ -95,10 +100,8 @@ export const MUST_COURSE_CODES: Record<string, string> = {
 
   // School of Health Sciences & Nursing
   'BSc Public Health': 'HS201',
-  'Bachelor of Science in Public Health': 'HS201',
   'BSc Community Health and Development': 'HS202',
   'BSc Nursing': 'NS201',
-  'Bachelor of Science in Nursing': 'HS202',
 };
 
 export const MUST_CODE_TO_COURSE: Record<string, string> = {

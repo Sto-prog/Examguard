@@ -1,18 +1,27 @@
 import { PrismaClient } from "@prisma/client";
 
-export function computeProgressionFromCreatedAt(createdAt: Date | string | null | undefined, now = new Date()) {
+export function computeProgressionFromCreatedAt(
+  createdAt: Date | string | null | undefined,
+  now = new Date(),
+  baselineYear = 1,
+  baselineSemester = 1,
+) {
+  const safeBaseYear = Math.min(4, Math.max(1, Number(baselineYear) || 1));
+  const safeBaseSem = Number(baselineSemester) === 2 ? 2 : 1;
   const start = createdAt ? new Date(createdAt) : now;
   if (Number.isNaN(start.getTime())) {
-    return { yearOfStudy: 1, semesterNumber: 1 };
+    return { yearOfStudy: safeBaseYear, semesterNumber: safeBaseSem };
   }
   let elapsedMonths =
     (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
   if (now.getDate() < start.getDate()) elapsedMonths -= 1;
   elapsedMonths = Math.max(0, elapsedMonths);
 
-  const totalSemestersElapsed = Math.min(7, Math.floor(elapsedMonths / 6));
-  const yearOfStudy = Math.min(4, Math.floor(totalSemestersElapsed / 2) + 1);
-  const semesterNumber = (totalSemestersElapsed % 2) + 1;
+  const elapsedSemesters = Math.floor(elapsedMonths / 6);
+  const startOffset = (safeBaseYear - 1) * 2 + (safeBaseSem - 1);
+  const totalSemesters = Math.min(7, startOffset + elapsedSemesters);
+  const yearOfStudy = Math.min(4, Math.floor(totalSemesters / 2) + 1);
+  const semesterNumber = (totalSemesters % 2) + 1;
   return { yearOfStudy, semesterNumber };
 }
 
@@ -24,7 +33,12 @@ export async function syncStudentProgression(prisma: PrismaClient, userId: strin
   if (!user || !user.student) return null;
 
   const profile = user.student as any;
-  const { yearOfStudy, semesterNumber } = computeProgressionFromCreatedAt(user.createdAt);
+  const { yearOfStudy, semesterNumber } = computeProgressionFromCreatedAt(
+    user.createdAt,
+    new Date(),
+    profile.yearOfStudy ?? 1,
+    profile.semester ?? 1,
+  );
 
   const semesters = await (prisma as any).semester.findMany();
   const targetSem =

@@ -197,7 +197,7 @@ export default function StudentRegister() {
       <div className="form-row">
         <Field label="Year of study">
           <select value={form.yearOfStudy} onChange={(e) => update('yearOfStudy', e.target.value)}>
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((year) => <option key={year} value={year}>Year {year}</option>)}
+            {[1, 2, 3, 4].map((year) => <option key={year} value={year}>Year {year}</option>)}
           </select>
         </Field>
         <Field label="Current academic year" hint="For example, 2026.">
@@ -208,7 +208,6 @@ export default function StudentRegister() {
         <select value={form.semester} onChange={(e) => update('semester', e.target.value)}>
           <option value="1">Semester 1</option>
           <option value="2">Semester 2</option>
-          <option value="3">Semester 3</option>
         </select>
       </Field>
       <fieldset className="leadership-choice">
