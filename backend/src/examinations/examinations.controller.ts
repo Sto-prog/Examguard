@@ -17,4 +17,5 @@ export class ExaminationsController {
   @Get() list(@CurrentUser() user: AuthenticatedUser) { return this.examinations.listForLecturer(user); }
   @Get(':examId') one(@CurrentUser() user: AuthenticatedUser, @Param('examId') examId: string) { return this.examinations.findOne(user, examId); }
   @Patch(':examId/release') release(@CurrentUser() user: AuthenticatedUser, @Param('examId') examId: string) { return this.examinations.release(user, examId); }
+  @Post(':examId/share-passcode') sharePasscode(@CurrentUser() user: AuthenticatedUser, @Param('examId') examId: string) { return this.examinations.sharePasscode(user, examId); }
 }

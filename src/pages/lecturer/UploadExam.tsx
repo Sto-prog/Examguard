@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import AppShell from '../../components/shared/AppShell';
+import ExamAccessKeyPanel from '../../components/examination/ExamAccessKeyPanel';
 import { Field } from '../student/Register';
 import { examService, type LecturerExamAssignment, type UnitItem } from '../../services/exams';
 
@@ -16,6 +17,7 @@ export default function UploadExam() {
   const [title, setTitle] = useState(''); const [instructions, setInstructions] = useState(''); const [duration, setDuration] = useState('120');
   const [startsAt, setStartsAt] = useState(''); const [endsAt, setEndsAt] = useState(''); const [questions, setQuestions] = useState<QuestionDraft[]>([blankQuestion()]);
   const [error, setError] = useState(''); const [busy, setBusy] = useState(false); const [success, setSuccess] = useState('');
+  const [createdExamMeta, setCreatedExamMeta] = useState<{ id: string; title: string; unitCode: string; unitName: string; accessKey: string; startsAt: string; endsAt: string } | null>(null);
   const navigate = useNavigate();
   useEffect(() => { examService.examCreationOptions().then((options) => { setUnits(options.units); setAssignments(options.assignments); setUnitId(options.units[0]?.id ?? ''); }).catch((e: Error) => setError(e.message)).finally(() => setOptionsLoading(false)); }, []);
   const programmeMap = new Map<string, { id: string; name: string; schoolName: string; years: number[] }>();
@@ -40,9 +42,18 @@ export default function UploadExam() {
     setBusy(true);
     try {
       const result = await examService.createExam({ unitId, programmeIds, title, instructions, durationMinutes: Number(duration), startsAt: new Date(startsAt).toISOString(), endsAt: new Date(endsAt).toISOString(), questions });
-      setSuccess('Examination saved and scheduled. It is not visible to students until you release it.');
-      const created = result as { id: string };
-      navigate('/lecturer/invigilations', { state: { createdExamId: created.id } });
+      const created = result as { id: string; title: string; accessKey?: string; startsAt: string; endsAt: string; unit?: { code: string; name: string } };
+      const selectedUnit = units.find((u) => u.id === unitId);
+      setSuccess('Examination encrypted, saved, and scheduled. Share the unique access key below with your registered students.');
+      setCreatedExamMeta({
+        id: created.id,
+        title: created.title || title,
+        unitCode: created.unit?.code || selectedUnit?.code || '',
+        unitName: created.unit?.name || selectedUnit?.name || '',
+        accessKey: created.accessKey || '',
+        startsAt: created.startsAt || new Date(startsAt).toISOString(),
+        endsAt: created.endsAt || new Date(endsAt).toISOString(),
+      });
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
   return <AppShell title="Create examination" subtitle="Build a structured examination paper and schedule its release.">
@@ -60,6 +71,28 @@ export default function UploadExam() {
       </section>)}
       <button type="button" className="secondary-button add-question" onClick={() => setQuestions((current) => [...current, blankQuestion()])}><Plus size={17} />Add question</button>
       {error && <p className="form-error">{error}</p>}{success && <p className="form-success">{success}</p>}
+      {createdExamMeta && (
+        <div className="form-stack">
+          <ExamAccessKeyPanel
+            examId={createdExamMeta.id}
+            examTitle={createdExamMeta.title}
+            unitCode={createdExamMeta.unitCode}
+            unitName={createdExamMeta.unitName}
+            startsAt={createdExamMeta.startsAt}
+            endsAt={createdExamMeta.endsAt}
+            initialKey={createdExamMeta.accessKey}
+          />
+          <div>
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={() => navigate('/lecturer/invigilations', { state: { createdExamId: createdExamMeta.id } })}
+            >
+              Continue to Invigilation Schedule →
+            </button>
+          </div>
+        </div>
+      )}
       <div className="form-actions"><button className="primary-button" disabled={busy || optionsLoading || units.length === 0}>{busy ? 'Saving examination…' : 'Save and schedule examination'}</button></div>
     </form>
   </AppShell>;

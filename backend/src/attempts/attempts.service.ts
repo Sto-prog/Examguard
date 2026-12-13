@@ -55,12 +55,34 @@ export class AttemptsService {
     return result;
   }
 
+  private assertValidExamPasscode(
+    exam: { id: string; accessPasscodeHash?: string | null },
+    passcode?: string,
+  ) {
+    if (!exam.accessPasscodeHash) return;
+    if (!passcode || !passcode.trim()) {
+      throw new ForbiddenException(
+        'This examination is locked with an access key. Enter the unique passcode shared by your lecturer.',
+      );
+    }
+    const valid = this.cryptoService.verifyExamPasscode(
+      exam.id,
+      passcode,
+      exam.accessPasscodeHash,
+    );
+    if (!valid) {
+      throw new ForbiddenException(
+        'Invalid examination access key. Enter the exact passcode shared by your lecturer.',
+      );
+    }
+  }
+
   private allowedUntil(attempt: { startedAt: Date; exam: { durationMinutes: number; endsAt: Date } }) {
     const durationEnd = new Date(attempt.startedAt.getTime() + attempt.exam.durationMinutes * 60_000);
     return durationEnd < attempt.exam.endsAt ? durationEnd : attempt.exam.endsAt;
   }
 
-  async start(user: AuthenticatedUser, examId: string) {
+  async start(user: AuthenticatedUser, examId: string, passcode?: string) {
     const student = await this.student(user);
     const exam = await this.prisma.exam.findFirst({
       where: { id: examId, institutionId: user.institutionId },
@@ -81,6 +103,7 @@ export class AttemptsService {
     if (exam.status !== ExamStatus.RELEASED || now < exam.startsAt || now >= exam.endsAt) {
       throw new ForbiddenException('This examination is not currently available.');
     }
+    this.assertValidExamPasscode(exam, passcode);
     const existing = await this.prisma.examAttempt.findUnique({
       where: { examId_studentId: { examId, studentId: student.id } },
     });
@@ -125,7 +148,7 @@ export class AttemptsService {
    * Just-in-Time (JIT) session key release: derives attempt-scoped AES-256-GCM
    * and HMAC-SHA256 keys only while the attempt is IN_PROGRESS within exam time.
    */
-  async releaseSessionKeys(user: AuthenticatedUser, attemptId: string) {
+  async releaseSessionKeys(user: AuthenticatedUser, attemptId: string, passcode?: string) {
     const attempt = await this.getOwnedAttempt(user, attemptId);
     if (attempt.status !== AttemptStatus.IN_PROGRESS) {
       throw new ForbiddenException('Session decryption keys are only issued for active attempts.');
@@ -135,6 +158,7 @@ export class AttemptsService {
     if (now < attempt.exam.startsAt || now >= deadline) {
       throw new ForbiddenException('Session decryption keys are outside the active examination window.');
     }
+    this.assertValidExamPasscode(attempt.exam, passcode);
 
     await this.prisma.examAttemptSecurityState.upsert({
       where: { attemptId: attempt.id },
@@ -148,7 +172,7 @@ export class AttemptsService {
       },
     });
 
-    const aesKey = this.cryptoService.deriveAttemptAesKey(attempt.examId, attempt.id);
+    const aesKey = this.cryptoService.deriveAttemptAesKey(attempt.examId, attempt.id, attempt.exam.accessPasscodeHash);
     const hmacKey = this.cryptoService.deriveAttemptHmacKey(attempt.examId, attempt.id);
 
     try {
@@ -203,6 +227,7 @@ export class AttemptsService {
       attempt.id,
       question.id,
       plaintextPayload,
+      attempt.exam.accessPasscodeHash,
     );
 
     return {

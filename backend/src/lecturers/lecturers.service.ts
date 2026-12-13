@@ -1,9 +1,22 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { ExamCryptoService } from '../security/exam-crypto.service';
 
 @Injectable()
 export class LecturersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService, private readonly cryptoService: ExamCryptoService) {}
+  private resolveExamAccessKey(exam: { id: string; encryptedPasscode?: string | null; passcodeIv?: string | null }): string | null {
+    if (!exam.encryptedPasscode || !exam.passcodeIv) return null;
+    try {
+      return this.cryptoService.decryptExamPasscode(exam.id, {
+        ciphertextWithTagBase64: exam.encryptedPasscode,
+        ivBase64: exam.passcodeIv,
+      });
+    } catch {
+      return null;
+    }
+  }
+
   private async profile(userId: string) {
     const profile = await this.prisma.lecturerProfile.findUnique({ where: { userId } });
     if (!profile) throw new NotFoundException('Lecturer profile not found.');
@@ -33,7 +46,7 @@ export class LecturersService {
     const exams = assignments.map(({ exam, isLead }) => ({
       id: exam.id, title: exam.title, unit: exam.unit, status: exam.status,
       startsAt: exam.startsAt, endsAt: exam.endsAt, durationMinutes: exam.durationMinutes,
-      registeredAttempts: exam._count.attempts, isLead,
+      registeredAttempts: exam._count.attempts, isLead, accessKey: this.resolveExamAccessKey(exam), passcodeSharedAt: exam.passcodeSharedAt,
       isOngoing: exam.status === 'RELEASED' && now >= exam.startsAt && now <= exam.endsAt,
     }));
     return { totalAssignments: exams.length, ongoingCount: exams.filter((exam) => exam.isOngoing).length, exams, unitAssignments, notifications };
@@ -71,10 +84,20 @@ export class LecturersService {
 
   async myAssignments(userId: string) {
     const profile = await this.profile(userId);
-    return this.prisma.invigilatorAssignment.findMany({
+    const rows = await this.prisma.invigilatorAssignment.findMany({
       where: { lecturerId: profile.id },
       include: { exam: { include: { unit: true, programmes: { include: { programme: { select: { name: true } } } }, _count: { select: { attempts: true } } } } },
       orderBy: { exam: { startsAt: 'asc' } },
+    });
+    return rows.map((row) => {
+      const { accessPasscodeHash: _h, encryptedPasscode: _e, passcodeIv: _i, ...safeExam } = row.exam;
+      return {
+        ...row,
+        exam: {
+          ...safeExam,
+          accessKey: this.resolveExamAccessKey(row.exam),
+        },
+      };
     });
   }
 }

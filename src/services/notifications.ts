@@ -75,6 +75,7 @@ export function resolveNotificationDestination(
     type === 'EXAM_TERMINATED' ||
     type === 'EXAM_RESULT' ||
     type === 'EXAM_PUBLISHED' ||
+    type === 'EXAM_PASSCODE_SHARED' ||
     type === 'EXAM_SCHEDULE_UPDATED' ||
     type === 'EXAM_INVIGILATION_ASSIGNED' ||
     type === 'EXAM_REPORT_READY' ||
@@ -84,7 +85,7 @@ export function resolveNotificationDestination(
       if (type === 'EXAM_TERMINATED' || type === 'EXAM_RESULT') {
         return '/student/results';
       }
-      if (type === 'EXAM_PUBLISHED' || type === 'EXAM_SCHEDULE_UPDATED') {
+      if (type === 'EXAM_PUBLISHED' || type === 'EXAM_PASSCODE_SHARED' || type === 'EXAM_SCHEDULE_UPDATED') {
         return '/student/exams';
       }
     }

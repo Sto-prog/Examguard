@@ -36,7 +36,7 @@ export interface StudentUnit {
 }
 export interface ExamSummary {
   id: string; title: string; startsAt: string; endsAt: string; durationMinutes: number;
-  status: string; displayStatus?: string; unit: UnitItem;
+  status: string; displayStatus?: string; requiresPasscode?: boolean; unit: UnitItem;
   attempt?: { id: string; status: string; startedAt: string; submittedAt?: string | null } | null;
 }
 export interface ExamQuestion {
@@ -120,8 +120,8 @@ export const examService = {
   markingExams: () => api<any[]>('/examinations/marking'),
   examSubmissions: (examId: string) => api<any>(`/examinations/${examId}/submissions`),
   markSubmission: (examId: string, attemptId: string, answers: { questionId: string; awardedMarks: number; feedback?: string }[]) => api<any>(`/examinations/${examId}/submissions/${attemptId}/mark`, { method: 'PATCH', body: JSON.stringify({ answers }) }),
-  startAttempt: (examId: string) => api<AttemptPayload>(`/attempts/exams/${examId}/start`, { method: 'POST' }),
-  sessionKeys: (attemptId: string) => api<AttemptSessionKeys>(`/attempts/${attemptId}/session-keys`, { method: 'POST' }),
+  startAttempt: (examId: string, passcode?: string) => api<AttemptPayload>(`/attempts/exams/${examId}/start`, { method: 'POST', body: JSON.stringify(passcode ? { passcode } : {}) }),
+  sessionKeys: (attemptId: string, passcode?: string) => api<AttemptSessionKeys>(`/attempts/${attemptId}/session-keys`, { method: 'POST', body: JSON.stringify(passcode ? { passcode } : {}) }),
   encryptedQuestionAt: async (attemptId: string, index: number, hmacKey: CryptoKey, sequence: number) => {
     const route = `/attempts/${attemptId}/questions/${index}`;
     const fullApiPath = `${new URL(API_BASE_URL, window.location.origin).pathname}${route}`;
@@ -166,6 +166,7 @@ export const examService = {
   },
   examReport: (examId: string) => api<any>(`/reports/exams/${examId}`),
   releaseExam: (examId: string) => api(`/examinations/${examId}/release`, { method: 'PATCH' }),
+  shareExamPasscode: (examId: string) => api<{ examId: string; accessKey: string; sharedCount: number; recipients: { userId: string; fullName: string; registrationNumber: string }[]; sharedAt: string }>(`/examinations/${examId}/share-passcode`, { method: 'POST' }),
   units: () => api<UnitItem[]>('/academics/units'),
   programmeUnits: () => api<AcademicProgrammeUnit[]>('/academics/programme-units'),
   semesters: () => api<AcademicSemester[]>('/academics/semesters'),

@@ -11,6 +11,7 @@ import {
   createHmac,
   hkdfSync,
   randomBytes,
+  randomInt,
   timingSafeEqual,
 } from 'node:crypto';
 
@@ -39,6 +40,7 @@ const AES_ALGO = 'aes-256-gcm';
 const IV_BYTES = 12;
 const AUTH_TAG_BYTES = 16;
 const KEY_BYTES = 32;
+const PASSCODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 @Injectable()
 export class ExamCryptoService {
@@ -81,12 +83,17 @@ export class ExamCryptoService {
    * Derives a 256-bit AES-GCM session key scoped strictly to (examId, attemptId).
    * Master keys never leave the backend.
    */
-  public deriveAttemptAesKey(examId: string, attemptId: string): Buffer {
+  public deriveAttemptAesKey(
+    examId: string,
+    attemptId: string,
+    passcodeHash?: string | null,
+  ): Buffer {
+    const scope = passcodeHash ? `${attemptId}:${passcodeHash}` : attemptId;
     const derived = hkdfSync(
       'sha256',
       this.questionMasterKey,
       Buffer.from(examId, 'utf8'),
-      Buffer.from(`examguard:attempt-aes:${attemptId}`, 'utf8'),
+      Buffer.from(`examguard:attempt-aes:${scope}`, 'utf8'),
       KEY_BYTES,
     );
     return Buffer.from(derived);
@@ -148,8 +155,9 @@ export class ExamCryptoService {
     attemptId: string,
     questionId: string,
     payload: StudentQuestionPlaintext,
+    passcodeHash?: string | null,
   ): EncryptedBlob {
-    const attemptKey = this.deriveAttemptAesKey(examId, attemptId);
+    const attemptKey = this.deriveAttemptAesKey(examId, attemptId, passcodeHash);
     try {
       return this.encryptWithKey(
         attemptKey,
@@ -247,5 +255,54 @@ export class ExamCryptoService {
     const expected = createHmac('sha256', hmacKey).update(canonicalPayload, 'utf8').digest();
     const provided = Buffer.from(providedHexSignature, 'hex');
     return expected.length === provided.length && timingSafeEqual(expected, provided);
+  }
+
+  public generateExamPasscode(): string {
+    const chars: string[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      chars.push(PASSCODE_ALPHABET[randomInt(PASSCODE_ALPHABET.length)]);
+    }
+    return `EG-${chars.slice(0, 4).join('')}-${chars.slice(4).join('')}`;
+  }
+
+  public normalizeExamPasscode(raw: string): string {
+    return raw.trim().toUpperCase().replace(/[\s-]+/g, '');
+  }
+
+  public hashExamPasscode(examId: string, rawPasscode: string): string {
+    const normalized = this.normalizeExamPasscode(rawPasscode);
+    return createHmac('sha256', this.hmacPepper)
+      .update(`exam-passcode:${examId}:${normalized}`, 'utf8')
+      .digest('hex');
+  }
+
+  public verifyExamPasscode(
+    examId: string,
+    providedPasscode: string,
+    expectedHexHash: string,
+  ): boolean {
+    if (!providedPasscode || !/^[0-9a-fA-F]{64}$/.test(expectedHexHash)) {
+      return false;
+    }
+    const actualHex = this.hashExamPasscode(examId, providedPasscode);
+    const actualBuf = Buffer.from(actualHex, 'hex');
+    const expectedBuf = Buffer.from(expectedHexHash, 'hex');
+    return actualBuf.length === expectedBuf.length && timingSafeEqual(actualBuf, expectedBuf);
+  }
+
+  public encryptExamPasscode(examId: string, plainPasscode: string): EncryptedBlob {
+    return this.encryptWithKey(
+      this.questionMasterKey,
+      plainPasscode,
+      `exam-passcode:${examId}`,
+    );
+  }
+
+  public decryptExamPasscode(examId: string, blob: EncryptedBlob): string {
+    return this.decryptWithKey(
+      this.questionMasterKey,
+      blob,
+      `exam-passcode:${examId}`,
+    );
   }
 }

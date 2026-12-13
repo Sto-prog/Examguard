@@ -305,8 +305,12 @@ model Exam {
   durationMinutes Int
   startsAt        DateTime
   endsAt          DateTime
-  status          ExamStatus              @default(DRAFT)
-  releasedAt      DateTime?
+  status             ExamStatus              @default(DRAFT)
+  releasedAt         DateTime?
+  accessPasscodeHash String?
+  encryptedPasscode  String?
+  passcodeIv         String?
+  passcodeSharedAt   DateTime?
   institution     Institution             @relation(fields: [institutionId], references: [id], onDelete: Cascade)
   unit            Unit                    @relation(fields: [unitId], references: [id], onDelete: Restrict)
   createdBy       User                    @relation("ExamCreator", fields: [createdById], references: [id], onDelete: Restrict)

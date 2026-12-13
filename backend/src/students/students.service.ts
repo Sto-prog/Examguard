@@ -180,6 +180,7 @@ export class StudentsService {
         durationMinutes: exam.durationMinutes,
         status: exam.status,
         displayStatus,
+        requiresPasscode: Boolean(exam.accessPasscodeHash),
         attempt,
       };
     });

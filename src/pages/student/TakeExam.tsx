@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
-import { AlertCircle, CheckCircle2 } from 'lucide-react';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { AlertCircle, CheckCircle2, KeyRound, Lock } from 'lucide-react';
 import { examService } from '../../services/exams';
 import { useExamSession } from '../../hooks/useExamSession';
 import ExamLayout from '../../components/examination/ExamLayout';
@@ -16,7 +16,16 @@ import {
 import { useSecureQuestion } from '../../hooks/useSecureQuestion';
 
 export default function TakeExam() {
-  const { examId = '' } = useParams(); const navigate = useNavigate();
+  const { examId = '' } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const initialNavPasscode = typeof (location.state as { passcode?: unknown } | null)?.passcode === 'string'
+    ? String((location.state as { passcode?: string }).passcode)
+    : '';
+  const [passcodeInput, setPasscodeInput] = useState(initialNavPasscode);
+  const [needsPasscode, setNeedsPasscode] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
+  const verifiedPasscodeRef = useRef<string>(initialNavPasscode);
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [starting, setStarting] = useState(true); const [startError, setStartError] = useState('');
   const [index, setIndex] = useState(0); const [draftText, setDraftText] = useState(''); const [draftOptions, setDraftOptions] = useState<string[]>([]);
@@ -36,30 +45,60 @@ export default function TakeExam() {
   const questions = attempt?.exam.questions ?? [];
   const currentQuestionMeta = questions[index];
 
-  useEffect(() => {
-    let active = true;
-    examService.startAttempt(examId).then(async (result) => {
-      if (!active) return;
-      if (result.status === 'IN_PROGRESS') {
-        const keys = await examService.sessionKeys(result.id);
-        const [importedAes, importedHmac] = await Promise.all([
-          importNonExtractableAesKey(keys.aesKeyBase64),
-          importNonExtractableHmacKey(keys.hmacKeyBase64),
-        ]);
-        if (!active) return;
-        sequenceRef.current = 0;
-        hmacKeyRef.current = importedHmac;
-        setAesKey(importedAes);
+  const initializeEncryptedSession = useCallback(
+    async (suppliedPasscode?: string) => {
+      setStartError('');
+      setUnlocking(true);
+      try {
+        const codeToUse = (suppliedPasscode ?? verifiedPasscodeRef.current).trim() || undefined;
+        const result = await examService.startAttempt(examId, codeToUse);
+        if (result.status === 'IN_PROGRESS') {
+          const keys = await examService.sessionKeys(result.id, codeToUse);
+          const [importedAes, importedHmac] = await Promise.all([
+            importNonExtractableAesKey(keys.aesKeyBase64),
+            importNonExtractableHmacKey(keys.hmacKeyBase64),
+          ]);
+          sequenceRef.current = 0;
+          hmacKeyRef.current = importedHmac;
+          setAesKey(importedAes);
+        }
+        if (codeToUse) {
+          verifiedPasscodeRef.current = codeToUse;
+        }
+        setNeedsPasscode(false);
+        setAttemptId(result.id);
+        try {
+          const room = await liveKitService.token(examId);
+          setRoomToken({ url: room.url, token: room.token });
+        } catch (error) {
+          console.warn('Live examination room is not available:', error);
+        }
+      } catch (error) {
+        const msg = (error as Error).message || 'Unable to start examination.';
+        if (/access key|passcode/i.test(msg)) {
+          setNeedsPasscode(true);
+          if (suppliedPasscode !== undefined) {
+            setStartError(msg);
+          }
+        } else {
+          setStartError(msg);
+        }
+      } finally {
+        setStarting(false);
+        setUnlocking(false);
       }
-      setAttemptId(result.id);
-      try { const room = await liveKitService.token(examId); if (active) setRoomToken({ url: room.url, token: room.token }); } catch (error) { console.warn('Live examination room is not available:', error); }
-    }).catch((error: Error) => { if (active) setStartError(error.message); }).finally(() => { if (active) setStarting(false); });
+    },
+    [examId],
+  );
+
+  useEffect(() => {
+    void initializeEncryptedSession(initialNavPasscode || undefined);
     return () => {
-      active = false;
       hmacKeyRef.current = null;
+      verifiedPasscodeRef.current = '';
       setAesKey(null);
     };
-  }, [examId]);
+  }, [initializeEncryptedSession, initialNavPasscode]);
 
   const fetchEncryptedQuestion = useCallback(
     async (targetIndex: number) => {
@@ -182,7 +221,61 @@ export default function TakeExam() {
     }
   }, [attemptId, submitting, persistCurrent, session, navigate, attemptDeadline, clearQuestionMemory]);
 
-  if (starting || (attemptId && (session.loading || (!session.attempt && !session.error)))) return <div className="page-center"><div className="spinner" /><p>Preparing your examination…</p></div>;
+  if (starting || (attemptId && (session.loading || (!session.attempt && !session.error)))) return <div className="page-center"><div className="spinner" /><p>Preparing your encrypted examination…</p></div>;
+  if (needsPasscode && !attempt) {
+    return (
+      <div className="page-center">
+        <div className="error-panel" style={{ maxWidth: 460, width: '100%', textAlign: 'left' }}>
+          <span className="section-kicker">
+            <Lock size={13} /> ENCRYPTED EXAMINATION
+          </span>
+          <h2 style={{ marginTop: '0.35rem' }}>Enter Examination Access Key</h2>
+          <p>
+            This examination is locked with a unique passcode. Enter the access key shared by your lecturer to decrypt and enter the session.
+          </p>
+          <form
+            className="form-stack"
+            style={{ width: '100%', marginTop: '0.75rem' }}
+            onSubmit={(e) => {
+              e.preventDefault();
+              void initializeEncryptedSession(passcodeInput);
+            }}
+          >
+            <label className="field">
+              <span>Access Key</span>
+              <input
+                required
+                autoFocus
+                value={passcodeInput}
+                onChange={(e) => setPasscodeInput(e.target.value.toUpperCase())}
+                placeholder="e.g. EG-7K9M-P4X2"
+                style={{ fontFamily: 'monospace', letterSpacing: '0.1em', fontSize: '1.05rem' }}
+              />
+            </label>
+            {startError && (
+              <p className="form-error" role="alert">
+                {startError}
+              </p>
+            )}
+            <div className="form-actions" style={{ justifyContent: 'space-between' }}>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => navigate('/student/exams')}
+                disabled={unlocking}
+              >
+                Back to exams
+              </button>
+              <button type="submit" className="primary-button" disabled={unlocking}>
+                <KeyRound size={15} />
+                {unlocking ? 'Decrypting session…' : 'Unlock examination'}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    );
+  }
   if (startError || session.error || !attempt) return <div className="page-center"><div className="error-panel"><AlertCircle size={28} /><h2>Unable to start examination</h2><p>{startError || session.error || 'Examination attempt could not be loaded.'}</p><button className="primary-button" onClick={() => navigate('/student/exams')}>Return to my examinations</button></div></div>;
   if (attempt.status !== 'IN_PROGRESS') {
     const wasTerminated = attempt.status === 'TERMINATED';

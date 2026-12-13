@@ -254,8 +254,20 @@ export class QuestionBankService {
         });
       }
 
-      return created;
+      const plainPasscode = this.cryptoService.generateExamPasscode();
+      const accessPasscodeHash = this.cryptoService.hashExamPasscode(created.id, plainPasscode);
+      const encryptedKey = this.cryptoService.encryptExamPasscode(created.id, plainPasscode);
+      await tx.exam.update({
+        where: { id: created.id },
+        data: {
+          accessPasscodeHash,
+          encryptedPasscode: encryptedKey.ciphertextWithTagBase64,
+          passcodeIv: encryptedKey.ivBase64,
+        },
+      });
+
+      return { ...created, accessKey: plainPasscode, passcodeSharedAt: null };
     });
-    return { exam, selectedQuestionCount: selected.length, selectedTotalMarks: selected.reduce((sum, item) => sum + Number(item.marks), 0) };
+    return { exam, accessKey: exam.accessKey, selectedQuestionCount: selected.length, selectedTotalMarks: selected.reduce((sum, item) => sum + Number(item.marks), 0) };
   }
 }

@@ -5,3 +5,7 @@ export class SaveAnswerDto {
   @IsOptional() @IsString() @MaxLength(30000) answerText?: string;
   @IsOptional() @IsArray() @IsUUID('4', { each: true }) selectedOptionIds?: string[];
 }
+
+export class ExamPasscodeDto {
+  @IsOptional() @IsString() @MaxLength(64) passcode?: string;
+}

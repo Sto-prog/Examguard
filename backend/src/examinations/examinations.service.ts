@@ -11,6 +11,22 @@ export class ExaminationsService {
   constructor(private readonly prisma: PrismaService, private readonly cryptoService: ExamCryptoService) {}
 
 
+  private resolveExamAccessKey(exam: {
+    id: string;
+    encryptedPasscode?: string | null;
+    passcodeIv?: string | null;
+  }): string | null {
+    if (!exam.encryptedPasscode || !exam.passcodeIv) return null;
+    try {
+      return this.cryptoService.decryptExamPasscode(exam.id, {
+        ciphertextWithTagBase64: exam.encryptedPasscode,
+        ivBase64: exam.passcodeIv,
+      });
+    } catch {
+      return null;
+    }
+  }
+
   private resolveLecturerQuestionView(
     examId: string,
     question: {
@@ -317,16 +333,39 @@ export class ExaminationsService {
         });
       }
 
-      return createdExam;
+      const plainPasscode = this.cryptoService.generateExamPasscode();
+      const accessPasscodeHash = this.cryptoService.hashExamPasscode(createdExam.id, plainPasscode);
+      const encryptedKey = this.cryptoService.encryptExamPasscode(createdExam.id, plainPasscode);
+      await tx.exam.update({
+        where: { id: createdExam.id },
+        data: {
+          accessPasscodeHash,
+          encryptedPasscode: encryptedKey.ciphertextWithTagBase64,
+          passcodeIv: encryptedKey.ivBase64,
+        },
+      });
+
+      return {
+        ...createdExam,
+        accessKey: plainPasscode,
+        passcodeSharedAt: null,
+      };
     });
   }
 
   async listForLecturer(user: AuthenticatedUser) {
     const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
     if (!lecturer) throw new NotFoundException('Lecturer profile not found.');
-    return this.prisma.exam.findMany({
+    const rows = await this.prisma.exam.findMany({
       where: { institutionId: user.institutionId, assignments: { some: { lecturerId: lecturer.id } } },
       include: { unit: true, programmes: { include: { programme: { select: { id: true, name: true } } } }, _count: { select: { attempts: true } } }, orderBy: { startsAt: 'desc' },
+    });
+    return rows.map((row) => {
+      const { accessPasscodeHash: _h, encryptedPasscode: _e, passcodeIv: _i, ...rest } = row;
+      return {
+        ...rest,
+        accessKey: this.resolveExamAccessKey(row),
+      };
     });
   }
 
@@ -353,8 +392,10 @@ export class ExaminationsService {
       const lecturer = await this.prisma.lecturerProfile.findUnique({ where: { userId: user.id } });
       if (!lecturer || !exam.assignments.some((assignment) => assignment.lecturerId === lecturer.id)) throw new ForbiddenException();
     }
+    const { accessPasscodeHash: _h, encryptedPasscode: _e, passcodeIv: _i, ...safeExam } = exam;
     return {
-      ...exam,
+      ...safeExam,
+      accessKey: this.resolveExamAccessKey(exam),
       questions: exam.questions.map((question) => {
         const resolved = this.resolveLecturerQuestionView(exam.id, question);
         return {
@@ -373,5 +414,126 @@ export class ExaminationsService {
     if (exam.status !== ExamStatus.SCHEDULED && exam.status !== ExamStatus.RELEASED) throw new ForbiddenException('Only a scheduled examination can be released.');
     if (exam.endsAt <= new Date()) throw new ForbiddenException('The scheduled examination period has ended.');
     return this.prisma.exam.update({ where: { id: exam.id }, data: { status: ExamStatus.RELEASED, releasedAt: exam.releasedAt ?? new Date() } });
+  }
+
+  async sharePasscode(user: AuthenticatedUser, examId: string) {
+    if (user.role !== Role.LECTURER) {
+      throw new ForbiddenException('Only assigned lecturers can share an examination access key.');
+    }
+    const lecturer = await this.prisma.lecturerProfile.findUnique({
+      where: { userId: user.id },
+      include: { user: { select: { fullName: true } } },
+    });
+    if (!lecturer) throw new NotFoundException('Lecturer profile not found.');
+
+    const exam = await this.prisma.exam.findFirst({
+      where: {
+        id: examId,
+        institutionId: user.institutionId,
+        assignments: { some: { lecturerId: lecturer.id } },
+      },
+      include: {
+        unit: { select: { id: true, code: true, name: true } },
+        programmes: { select: { programmeId: true } },
+      },
+    });
+    if (!exam) throw new NotFoundException('Assigned examination not found.');
+
+    let plainKey = this.resolveExamAccessKey(exam);
+    if (!plainKey || !exam.accessPasscodeHash) {
+      plainKey = this.cryptoService.generateExamPasscode();
+      const accessPasscodeHash = this.cryptoService.hashExamPasscode(exam.id, plainKey);
+      const encryptedKey = this.cryptoService.encryptExamPasscode(exam.id, plainKey);
+      await this.prisma.exam.update({
+        where: { id: exam.id },
+        data: {
+          accessPasscodeHash,
+          encryptedPasscode: encryptedKey.ciphertextWithTagBase64,
+          passcodeIv: encryptedKey.ivBase64,
+        },
+      });
+    }
+
+    const examProgrammeIds = exam.programmes.map((p) => p.programmeId);
+    const lecturerAllocations = await this.prisma.programmeUnitLecturer.findMany({
+      where: {
+        lecturerId: lecturer.id,
+        programmeUnit: {
+          unitId: exam.unitId,
+          ...(exam.programmeUnitId ? { id: exam.programmeUnitId } : {}),
+          ...(examProgrammeIds.length ? { programmeId: { in: examProgrammeIds } } : {}),
+        },
+      },
+      select: { programmeUnitId: true },
+    });
+
+    const allocatedPuIds = lecturerAllocations.map((a) => a.programmeUnitId);
+    const enrollments = await this.prisma.studentUnitEnrollment.findMany({
+      where: {
+        status: 'CONFIRMED',
+        ...(allocatedPuIds.length
+          ? { programmeUnitId: { in: allocatedPuIds } }
+          : {
+              programmeUnit: {
+                unitId: exam.unitId,
+                ...(examProgrammeIds.length ? { programmeId: { in: examProgrammeIds } } : {}),
+              },
+            }),
+        student: { user: { status: 'ACTIVE', institutionId: user.institutionId } },
+      },
+      include: {
+        student: {
+          include: {
+            user: { select: { id: true, fullName: true, email: true } },
+          },
+        },
+      },
+    });
+
+    const uniqueRecipients = Array.from(
+      new Map(
+        enrollments.map((enr) => [
+          enr.student.user.id,
+          {
+            userId: enr.student.user.id,
+            fullName: enr.student.user.fullName,
+            registrationNumber: enr.student.registrationNumber,
+          },
+        ]),
+      ).values(),
+    );
+
+    const sharedAt = new Date();
+    await this.prisma.$transaction(async (tx) => {
+      if (uniqueRecipients.length > 0) {
+        await tx.notification.createMany({
+          data: uniqueRecipients.map((recipient) => ({
+            userId: recipient.userId,
+            type: 'EXAM_PASSCODE_SHARED',
+            entityType: 'Exam',
+            entityId: exam.id,
+            metadata: {
+              examId: exam.id,
+              unitCode: exam.unit.code,
+              passcode: plainKey,
+            },
+            title: `Exam Access Key · ${exam.unit.code} (${exam.title})`,
+            message: `${lecturer.user.fullName} shared the access key for ${exam.unit.code} — ${exam.title}: ${plainKey}. Enter this key when starting the examination.`,
+          })),
+        });
+      }
+      await tx.exam.update({
+        where: { id: exam.id },
+        data: { passcodeSharedAt: sharedAt },
+      });
+    });
+
+    return {
+      examId: exam.id,
+      accessKey: plainKey,
+      sharedCount: uniqueRecipients.length,
+      recipients: uniqueRecipients,
+      sharedAt: sharedAt.toISOString(),
+    };
   }
 }

@@ -7,7 +7,7 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface';
 import { HmacExamGuard } from '../security/hmac-request.guard';
 import { AttemptsService } from './attempts.service';
-import { SaveAnswerDto } from './dto';
+import { ExamPasscodeDto, SaveAnswerDto } from './dto';
 
 @Controller('attempts')
 @UseGuards(AuthGuard('jwt'), RolesGuard)
@@ -16,13 +16,21 @@ export class AttemptsController {
   constructor(private readonly attempts: AttemptsService) {}
 
   @Post('exams/:examId/start')
-  start(@CurrentUser() user: AuthenticatedUser, @Param('examId') examId: string) {
-    return this.attempts.start(user, examId);
+  start(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('examId') examId: string,
+    @Body() dto?: ExamPasscodeDto,
+  ) {
+    return this.attempts.start(user, examId, dto?.passcode);
   }
 
   @Post(':attemptId/session-keys')
-  releaseSessionKeys(@CurrentUser() user: AuthenticatedUser, @Param('attemptId') attemptId: string) {
-    return this.attempts.releaseSessionKeys(user, attemptId);
+  releaseSessionKeys(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('attemptId') attemptId: string,
+    @Body() dto?: ExamPasscodeDto,
+  ) {
+    return this.attempts.releaseSessionKeys(user, attemptId, dto?.passcode);
   }
 
   @Get(':attemptId')
