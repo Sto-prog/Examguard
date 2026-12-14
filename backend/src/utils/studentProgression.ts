@@ -33,8 +33,11 @@ export async function syncStudentProgression(prisma: PrismaClient, userId: strin
   if (!user || !user.student) return null;
 
   const profile = user.student as any;
+  const anchorDate = profile.updatedAt && new Date(profile.updatedAt) > new Date(user.createdAt)
+    ? profile.updatedAt
+    : user.createdAt;
   const { yearOfStudy, semesterNumber } = computeProgressionFromCreatedAt(
-    user.createdAt,
+    anchorDate,
     new Date(),
     profile.yearOfStudy ?? 1,
     profile.semester ?? 1,

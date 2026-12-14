@@ -93,7 +93,7 @@ export class CODService {
         orderBy: { name: 'asc' },
         include: {
           programmeUnits: {
-            orderBy: [{ yearOfStudy: 'asc' }, { unit: { code: 'asc' } }],
+            orderBy: [{ yearOfStudy: 'asc' }, { semester: { name: 'asc' } }, { unit: { code: 'asc' } }],
             include: {
               unit: { select: { id: true, code: true, name: true } },
               semester: { include: { academicYear: { select: { id: true, name: true, startsAt: true, endsAt: true } } } },
@@ -121,7 +121,7 @@ export class CODService {
           leadershipRole: { not: null },
           user: { is: { institutionId, role: Role.STUDENT, status: AccountStatus.ACTIVE } },
         },
-        orderBy: [{ programme: { name: 'asc' } }, { leadershipRole: 'asc' }, { user: { fullName: 'asc' } }],
+        orderBy: [{ programme: { name: 'asc' } }, { yearOfStudy: 'asc' }, { semester: 'asc' }, { leadershipRole: 'asc' }, { user: { fullName: 'asc' } }],
         select: {
           id: true, registrationNumber: true, yearOfStudy: true, academicYear: true, semester: true, leadershipRole: true,
           user: { select: { id: true, fullName: true, email: true, phoneNumber: true } },
@@ -144,7 +144,7 @@ export class CODService {
         orderBy: { name: 'asc' },
         include: {
           programmeUnits: {
-            orderBy: [{ yearOfStudy: 'asc' }, { unit: { code: 'asc' } }],
+            orderBy: [{ yearOfStudy: 'asc' }, { semester: { name: 'asc' } }, { unit: { code: 'asc' } }],
             include: {
               unit: { select: { id: true, code: true, name: true } },
               semester: { include: { academicYear: { select: { id: true, name: true, startsAt: true, endsAt: true } } } },
@@ -871,7 +871,12 @@ export class CODService {
       if (leadershipRole) {
         await tx.studentProfile.updateMany({
           where: {
-            id: { not: student.id }, schoolId: student.schoolId, programmeId: student.programmeId,
+            id: { not: student.id },
+            schoolId: student.schoolId,
+            programmeId: student.programmeId,
+            academicYear: student.academicYear,
+            semester: student.semester,
+            yearOfStudy: student.yearOfStudy,
             leadershipRole,
           },
           data: { leadershipRole: null },

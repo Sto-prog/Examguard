@@ -114,6 +114,326 @@ const UNIT_QUESTION_BANKS: Record<string, QuestionTemplate[]> = {
   // =========================================================================
   // SCHOOL OF COMPUTING AND INFORMATICS (SCI)
   // =========================================================================
+  'CCS 3101': [
+    {
+      statement: 'Which CPU register holds the memory address of the next instruction to be fetched and executed?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Program Counter (PC)', isCorrect: true },
+        { text: 'Memory Data Register (MDR)', isCorrect: false },
+        { text: 'Accumulator (ACC)', isCorrect: false },
+        { text: 'Stack Pointer (SP)', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Convert the unsigned 8-bit binary value 10110101 to hexadecimal.',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: '0xB5', isCorrect: true },
+        { text: '0xA5', isCorrect: false },
+        { text: '0xB3', isCorrect: false },
+        { text: '0xD5', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Explain the role of the Arithmetic Logic Unit (ALU), Control Unit (CU), and system buses during the fetch-decode-execute cycle.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'The Control Unit fetches the opcode via the address/data buses and decodes control signals; the ALU performs arithmetic and bitwise operations on register operands; the system bus coordinates address, data, and control transfers between CPU and memory.',
+    },
+  ],
+  'CCS 3102': [
+    {
+      statement: 'Which standard C library function dynamically allocates uninitialized memory on the heap and returns a void pointer?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'malloc()', isCorrect: true },
+        { text: 'sizeof()', isCorrect: false },
+        { text: 'strcpy()', isCorrect: false },
+        { text: 'scanf()', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'What prevents a dangling pointer after releasing heap memory in C?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Calling free(ptr) and immediately setting ptr = NULL', isCorrect: true },
+        { text: 'Declaring ptr as static inside main()', isCorrect: false },
+        { text: 'Casting ptr to an integer type', isCorrect: false },
+        { text: 'Incrementing ptr before calling free()', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Differentiate between passing arguments by value and passing pointers in C, illustrating with swapping two integers.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Pass-by-value copies the argument into the callee stack frame so mutations do not affect caller variables. Passing pointers (&a, &b) lets the function dereference (*x, *y) and mutate the caller variables directly.',
+    },
+  ],
+  'CCS 3103': [
+    {
+      statement: 'Which object-oriented mechanism allows a subclass to provide a specific implementation of a method declared in its superclass?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Runtime Method Overriding', isCorrect: true },
+        { text: 'Static Import', isCorrect: false },
+        { text: 'Constructor Chaining', isCorrect: false },
+        { text: 'Package Sealing', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Which access modifier restricts member visibility strictly to the declaring class?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'private', isCorrect: true },
+        { text: 'protected', isCorrect: false },
+        { text: 'public', isCorrect: false },
+        { text: 'default (package-private)', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Explain how encapsulation and interfaces decouple implementation details from client code in object-oriented design.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Encapsulation hides internal state behind validated methods, preserving invariants. Interfaces define behavioral contracts without tying callers to concrete classes, enabling substitution and modular testing.',
+    },
+  ],
+  'CCS 3104': [
+    {
+      statement: 'What is the logical negation of the universally quantified statement ∀x ∈ D, P(x)?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: '∃x ∈ D, ¬P(x)', isCorrect: true },
+        { text: '∀x ∈ D, ¬P(x)', isCorrect: false },
+        { text: '¬∃x ∈ D, P(x)', isCorrect: false },
+        { text: '∃x ∈ D, P(x)', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'How many edges does a simple undirected tree with n vertices contain?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'n - 1', isCorrect: true },
+        { text: 'n', isCorrect: false },
+        { text: '2n - 1', isCorrect: false },
+        { text: 'n(n - 1) / 2', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Outline the two steps required to prove a statement P(n) for all integers n ≥ 1 using Mathematical Induction.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        '1) Base Case: Verify P(1) holds true. 2) Inductive Step: Assume P(k) holds for an arbitrary integer k ≥ 1 (inductive hypothesis) and prove P(k + 1) follows.',
+    },
+  ],
+  'CCS 3205': [
+    {
+      statement: 'Which software testing level verifies interactions between integrated modules and external service contracts?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Integration Testing', isCorrect: true },
+        { text: 'Unit Testing', isCorrect: false },
+        { text: 'Static Linting', isCorrect: false },
+        { text: 'Code Formatting', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'In Agile Scrum, what is the primary goal of a Sprint Retrospective?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Inspect team processes and commit to actionable workflow improvements for the next sprint', isCorrect: true },
+        { text: 'Assign individual performance bonuses', isCorrect: false },
+        { text: 'Freeze product requirements for six months', isCorrect: false },
+        { text: 'Replace automated regression tests with manual QA', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Compare functional requirements with non-functional quality attributes (such as availability, latency, and security) using concrete examples.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Functional requirements specify system behaviors (e.g., authenticating a student and recording an exam response). Non-functional requirements specify operational constraints (e.g., p95 API latency under 200 ms and AES-256-GCM encryption at rest).',
+    },
+  ],
+  'CCS 3206': [
+    {
+      statement: 'What hazard occurs in a pipelined processor when an instruction depends on the result of a previous instruction still in the pipeline?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Data Hazard (RAW)', isCorrect: true },
+        { text: 'Page Fault', isCorrect: false },
+        { text: 'Bus Arbitration Timeout', isCorrect: false },
+        { text: 'Thermal Throttling', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Which hardware technique forwards an ALU output directly to a subsequent instruction input to avoid pipeline stalls?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Operand Forwarding (Bypassing)', isCorrect: true },
+        { text: 'Virtual Paging', isCorrect: false },
+        { text: 'Direct Memory Access', isCorrect: false },
+        { text: 'Loop Unrolling', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Explain how spatial and temporal locality govern L1/L2 CPU cache hit rates.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Temporal locality keeps recently accessed instructions/variables in fast SRAM cache lines; spatial locality prefetches contiguous cache blocks (e.g., 64 bytes) so sequential array traversals hit cache.',
+    },
+  ],
+  'CCS 3401': [
+    {
+      statement: 'According to the CAP theorem, during a network partition (P), a distributed datastore must choose between which two guarantees?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Linearizable Consistency (C) and Availability (A)', isCorrect: true },
+        { text: 'Encryption and Compression', isCorrect: false },
+        { text: 'Horizontal Scaling and Vertical Scaling', isCorrect: false },
+        { text: 'Caching and Indexing', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'In the Raft consensus algorithm, how does a follower node detect that the current cluster leader has failed?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Its randomized election timeout expires without receiving AppendEntries heartbeats', isCorrect: true },
+        { text: 'It polls DNS every 60 seconds', isCorrect: false },
+        { text: 'It checks CPU temperature', isCorrect: false },
+        { text: 'It waits for manual operator intervention', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Explain why idempotency keys are essential when retrying failed RPCs or HTTP payment/submission requests in distributed systems.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Network timeouts leave clients uncertain whether the server committed the request. Supplying a unique idempotency key lets the server deduplicate retries and return the original committed outcome without duplicate side effects.',
+    },
+  ],
+  'CCS 3402': [
+    {
+      statement: 'Which search algorithm guarantees finding the optimal lowest-cost path when its heuristic function h(n) is admissible and consistent?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'A* Search', isCorrect: true },
+        { text: 'Depth-First Search (DFS)', isCorrect: false },
+        { text: 'Greedy Best-First Search', isCorrect: false },
+        { text: 'Random Walk', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'What does it mean for a heuristic h(n) to be admissible?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'h(n) never overestimates the true minimum cost to reach a goal state', isCorrect: true },
+        { text: 'h(n) is always strictly greater than the path cost g(n)', isCorrect: false },
+        { text: 'h(n) equals zero for every non-goal node', isCorrect: false },
+        { text: 'h(n) ignores edge weights', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Contrast symbolic rule-based expert systems with statistical neural models in terms of interpretability and data requirements.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Symbolic systems encode explicit domain rules that offer transparent audit trails with minimal training data but brittle coverage. Neural models learn representations from large datasets, achieving strong perceptual accuracy at the expense of black-box opacity.',
+    },
+  ],
+  'CCS 3403': [
+    {
+      statement: 'Which IT governance framework aligns enterprise IT processes and controls with business objectives and risk management?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'COBIT', isCorrect: true },
+        { text: 'HDMI', isCorrect: false },
+        { text: 'SMTP', isCorrect: false },
+        { text: 'JPEG', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'In business continuity planning, what does Recovery Point Objective (RPO) measure?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'The maximum tolerable period of data loss measured backward from an outage', isCorrect: true },
+        { text: 'The total cost of purchasing backup servers', isCorrect: false },
+        { text: 'The maximum number of concurrent users', isCorrect: false },
+        { text: 'The CPU clock speed of failover nodes', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Distinguish between preventive, detective, and corrective controls in an information systems audit.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Preventive controls stop unauthorized actions before they occur (e.g., RBAC and MFA); detective controls identify incidents after occurrence (e.g., immutable audit logs and SIEM alerts); corrective controls restore normal operations (e.g., point-in-time database recovery).',
+    },
+  ],
+  'CCS 3404': [
+    {
+      statement: 'Which Nielsen usability heuristic advises keeping users informed about system state through timely feedback?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Visibility of System Status', isCorrect: true },
+        { text: 'Aesthetic and Minimalist Design', isCorrect: false },
+        { text: 'Match Between System and Real World', isCorrect: false },
+        { text: 'Help and Documentation', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'According to Fitts’s Law, how does target size and distance affect pointer acquisition time?',
+      type: QuestionType.SINGLE_CHOICE,
+      marks: 5,
+      options: [
+        { text: 'Larger and closer targets are acquired significantly faster', isCorrect: true },
+        { text: 'Smaller targets are always faster to click', isCorrect: false },
+        { text: 'Distance has zero impact on movement time', isCorrect: false },
+        { text: 'Acquisition time depends only on screen brightness', isCorrect: false },
+      ],
+    },
+    {
+      statement: 'Explain how WCAG keyboard navigation and ARIA labels improve accessibility for assistive technology users.',
+      type: QuestionType.TEXT,
+      marks: 10,
+      options: [],
+      sampleWrittenAnswer:
+        'Logical tab order, visible focus indicators, and Escape/Enter keyboard handlers allow non-pointer navigation, while descriptive ARIA labels expose semantic roles and state changes to screen readers.',
+    },
+  ],
   'CCS 3201': [
     {
       statement: 'What is the worst-case time complexity of searching for an element in a balanced Binary Search Tree (AVL Tree) with n nodes?',
@@ -1778,13 +2098,13 @@ async function main() {
   const programmeSpecs = [
     // School of Computing and Informatics (SCI)
     { code: 'CT201', name: 'Bachelor of Science in Computer Science', schoolCode: 'SCI' },
-    { code: 'CT203', name: 'Bachelor of Science in Computer Technology', schoolCode: 'SCI' },
-    { code: 'CT206', name: 'Bachelor of Science in Information Technology', schoolCode: 'SCI' },
+    { code: 'CT202', name: 'Bachelor of Science in Computer Technology', schoolCode: 'SCI' },
+    { code: 'CT203', name: 'Bachelor of Science in Information Technology', schoolCode: 'SCI' },
     { code: 'CT204', name: 'Bachelor of Science in Data Science', schoolCode: 'SCI' },
     { code: 'CT206', name: 'Bachelor of Science in Computer Security and Forensics', schoolCode: 'SCI' },
 
     // School of Engineering and Architecture (SEA)
-    { code: 'EG209', name: 'Bachelor of Technology in Civil Engineering', schoolCode: 'SEA' },
+    { code: 'EG201', name: 'Bachelor of Technology in Civil Engineering', schoolCode: 'SEA' },
     { code: 'EG202', name: 'Bachelor of Technology in Mechanical Engineering', schoolCode: 'SEA' },
     { code: 'EG209', name: 'Bachelor of Technology in Electrical and Electronic Engineering', schoolCode: 'SEA' },
 
@@ -1811,8 +2131,7 @@ async function main() {
           name: spec.name,
         },
       },
-      altWhere: { institutionId: institution.id, code: spec.code },
-      update: { code: spec.code },
+      update: { code: spec.code, schoolId: school.id },
       create: {
         id: deterministicUuid(`programme:${spec.code}`),
         institutionId: institution.id,
@@ -1832,9 +2151,15 @@ async function main() {
 
   // 6. Real MUST Units across all 5 schools
   const unitSpecs = [
-    // SCI Units
+    // SCI Units (Years 1, 2, 3 & 4 — Semesters 1 & 2)
+    { code: 'CCS 3101', name: 'Introduction to Computer Systems and Architecture', description: 'Number systems, Boolean logic, CPU instruction cycle, memory hierarchy and I/O interfaces.' },
+    { code: 'CCS 3102', name: 'Structured Programming in C', description: 'Control structures, functions, pointers, dynamic memory allocation and file I/O in C.' },
+    { code: 'CCS 3103', name: 'Object Oriented Programming I', description: 'Classes, encapsulation, inheritance, polymorphism, exception handling and collections.' },
+    { code: 'CCS 3104', name: 'Discrete Structures and Logic', description: 'Propositional and predicate logic, set theory, combinatorics, relations and graph fundamentals.' },
     { code: 'CCS 3201', name: 'Data Structures and Algorithms', description: 'Asymptotic complexity, trees, graphs, hashing, sorting and dynamic programming.' },
     { code: 'CCS 3202', name: 'Object Oriented Programming II', description: 'Advanced Java design patterns, SOLID principles, generics, streams and concurrency.' },
+    { code: 'CCS 3205', name: 'Software Engineering Principles', description: 'SDLC models, requirements engineering, UML modelling, automated testing and DevOps CI/CD.' },
+    { code: 'CCS 3206', name: 'Computer Organization and Assembly Language', description: 'x86/ARM assembly, registers, addressing modes, pipelining, interrupts and cache coherence.' },
     { code: 'CCS 3301', name: 'Database Management Systems', description: 'Relational normalization, indexing, query optimization, ACID transactions and recovery.' },
     { code: 'CCS 3304', name: 'Operating Systems', description: 'Process scheduling, synchronization, deadlocks, virtual memory and file systems.' },
     { code: 'CCS 3307', name: 'Computer Networks and Data Communication', description: 'OSI/TCP-IP protocol stack, subnetting, routing protocols and transport congestion control.' },
@@ -1843,6 +2168,10 @@ async function main() {
     { code: 'CDS 3301', name: 'Machine Learning and Statistical Modelling', description: 'Supervised/unsupervised learning, regularization, ensemble methods and model validation.' },
     { code: 'CIT 3203', name: 'Web Application Engineering', description: 'Modern full-stack web architecture, REST APIs, CORS and browser security hardening.' },
     { code: 'CCT 3204', name: 'Microprocessor Systems and Embedded Design', description: 'ARM/AVR microcontrollers, interrupts, DMA, SPI/I2C buses and RTOS scheduling.' },
+    { code: 'CCS 3401', name: 'Distributed Systems and Cloud Computing', description: 'Consensus protocols (Raft/Paxos), replication, fault tolerance, containers and microservices.' },
+    { code: 'CCS 3402', name: 'Artificial Intelligence and Knowledge Systems', description: 'Heuristic search, constraint satisfaction, probabilistic reasoning and neural architectures.' },
+    { code: 'CCS 3403', name: 'Information Systems Audit and Governance', description: 'COBIT/ISO 27001 controls, IT risk management, compliance auditing and business continuity.' },
+    { code: 'CCS 3404', name: 'Human-Computer Interaction and Usability', description: 'Cognitive ergonomics, interaction design, accessibility standards and empirical usability evaluation.' },
 
     // SEA Units
     { code: 'EEE 3201', name: 'Circuit Theory and Network Analysis', description: 'Thévenin/Norton equivalents, AC phasor resonance, transient RC/RLC response and network theorems.' },
@@ -2101,36 +2430,73 @@ async function main() {
 
   const offeringSpecs: OfferingSpec[] = [
     // =====================================================================
-    // SCHOOL OF COMPUTING AND INFORMATICS (SCI)
+    // SCHOOL OF COMPUTING AND INFORMATICS (SCI) — Years 1..4, Semesters 1 & 2
     // =====================================================================
-    // B.Sc. Computer Science (CT201)
+    // 1. B.Sc. Computer Science (CT201)
+    { key: 'CT201-CCS3101', programmeCode: 'CT201', unitCode: 'CCS 3101', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-107', band: 'EXCELLING' },
+    { key: 'CT201-CCS3102', programmeCode: 'CT201', unitCode: 'CCS 3102', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-109', band: 'AVERAGE' },
+    { key: 'CT201-CCS3103', programmeCode: 'CT201', unitCode: 'CCS 3103', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
+    { key: 'CT201-CCS3104', programmeCode: 'CT201', unitCode: 'CCS 3104', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-110', band: 'AVERAGE' },
     { key: 'CT201-CCS3201', programmeCode: 'CT201', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-108', band: 'EXCELLING' },
     { key: 'CT201-CCS3202', programmeCode: 'CT201', unitCode: 'CCS 3202', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
+    { key: 'CT201-CCS3205', programmeCode: 'CT201', unitCode: 'CCS 3205', yearOfStudy: 2, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-104', band: 'EXCELLING' },
+    { key: 'CT201-CCS3206', programmeCode: 'CT201', unitCode: 'CCS 3206', yearOfStudy: 2, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-106', band: 'AVERAGE' },
     { key: 'CT201-CCS3301', programmeCode: 'CT201', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
     { key: 'CT201-CCS3304', programmeCode: 'CT201', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-106', band: 'FAILING', highAlerts: 2 },
-    { key: 'CT201-CCS3307', programmeCode: 'CT201', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
+    { key: 'CT201-CCS3307', programmeCode: 'CT201', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
     { key: 'CT201-CSF3302', programmeCode: 'CT201', unitCode: 'CSF 3302', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+    { key: 'CT201-CCS3401', programmeCode: 'CT201', unitCode: 'CCS 3401', yearOfStudy: 4, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+    { key: 'CT201-CCS3402', programmeCode: 'CT201', unitCode: 'CCS 3402', yearOfStudy: 4, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
+    { key: 'CT201-CCS3403', programmeCode: 'CT201', unitCode: 'CCS 3403', yearOfStudy: 4, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-108', band: 'AVERAGE' },
+    { key: 'CT201-CCS3404', programmeCode: 'CT201', unitCode: 'CCS 3404', yearOfStudy: 4, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-109', band: 'EXCELLING' },
 
-    // B.Sc. Information Technology (CT202)
-    { key: 'CT203-CCS3201', programmeCode: 'CT203', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
-    { key: 'CT203-CIT3203', programmeCode: 'CT203', unitCode: 'CIT 3203', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
-    { key: 'CT203-CCS3301', programmeCode: 'CT203', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
-    { key: 'CT203-CCS3307', programmeCode: 'CT203', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-110', band: 'FAILING', highAlerts: 2 },
-
-    // B.Sc. Computer Security and Forensics (CT203)
-    { key: 'CT206-CSF3302', programmeCode: 'CT206', unitCode: 'CSF 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
-    { key: 'CT206-CSF3305', programmeCode: 'CT206', unitCode: 'CSF 3305', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-109', band: 'AVERAGE' },
-    { key: 'CT206-CCS3304', programmeCode: 'CT206', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
-    { key: 'CT206-CCS3307', programmeCode: 'CT206', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
-
-    // B.Sc. Data Science (CT204)
-    { key: 'CT204-CDS3301', programmeCode: 'CT204', unitCode: 'CDS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
-    { key: 'CT204-CCS3301', programmeCode: 'CT204', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-108', band: 'EXCELLING' },
-
-    // B.Sc. Computer Technology (CT205)
+    // 2. B.Sc. Computer Technology (CT202)
+    { key: 'CT202-CCS3101', programmeCode: 'CT202', unitCode: 'CCS 3101', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
+    { key: 'CT202-CCS3102', programmeCode: 'CT202', unitCode: 'CCS 3102', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
+    { key: 'CT202-CCS3103', programmeCode: 'CT202', unitCode: 'CCS 3103', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-109', band: 'EXCELLING' },
+    { key: 'CT202-CCS3104', programmeCode: 'CT202', unitCode: 'CCS 3104', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-110', band: 'AVERAGE' },
     { key: 'CT202-CCT3204', programmeCode: 'CT202', unitCode: 'CCT 3204', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
     { key: 'CT202-CCS3201', programmeCode: 'CT202', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-106', band: 'FAILING' },
-    { key: 'CT202-CCS3304', programmeCode: 'CT202', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: null, band: 'UPCOMING_ONLY' },
+    { key: 'CT202-CCS3206', programmeCode: 'CT202', unitCode: 'CCS 3206', yearOfStudy: 2, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-107', band: 'EXCELLING' },
+    { key: 'CT202-CCS3304', programmeCode: 'CT202', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
+    { key: 'CT202-CCS3307', programmeCode: 'CT202', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+    { key: 'CT202-CCS3401', programmeCode: 'CT202', unitCode: 'CCS 3401', yearOfStudy: 4, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
+    { key: 'CT202-CCS3403', programmeCode: 'CT202', unitCode: 'CCS 3403', yearOfStudy: 4, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-108', band: 'AVERAGE' },
+
+    // 3. B.Sc. Information Technology (CT203)
+    { key: 'CT203-CCS3101', programmeCode: 'CT203', unitCode: 'CCS 3101', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'EXCELLING' },
+    { key: 'CT203-CCS3102', programmeCode: 'CT203', unitCode: 'CCS 3102', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-109', band: 'AVERAGE' },
+    { key: 'CT203-CCS3103', programmeCode: 'CT203', unitCode: 'CCS 3103', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
+    { key: 'CT203-CCS3104', programmeCode: 'CT203', unitCode: 'CCS 3104', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-110', band: 'AVERAGE' },
+    { key: 'CT203-CCS3201', programmeCode: 'CT203', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
+    { key: 'CT203-CIT3203', programmeCode: 'CT203', unitCode: 'CIT 3203', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
+    { key: 'CT203-CCS3205', programmeCode: 'CT203', unitCode: 'CCS 3205', yearOfStudy: 2, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
+    { key: 'CT203-CCS3301', programmeCode: 'CT203', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-104', band: 'AVERAGE' },
+    { key: 'CT203-CCS3307', programmeCode: 'CT203', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-110', band: 'FAILING', highAlerts: 2 },
+    { key: 'CT203-CCS3403', programmeCode: 'CT203', unitCode: 'CCS 3403', yearOfStudy: 4, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
+    { key: 'CT203-CCS3404', programmeCode: 'CT203', unitCode: 'CCS 3404', yearOfStudy: 4, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-109', band: 'EXCELLING' },
+
+    // 4. B.Sc. Data Science (CT204)
+    { key: 'CT204-CCS3102', programmeCode: 'CT204', unitCode: 'CCS 3102', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
+    { key: 'CT204-CCS3104', programmeCode: 'CT204', unitCode: 'CCS 3104', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-108', band: 'EXCELLING' },
+    { key: 'CT204-CCS3201', programmeCode: 'CT204', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-108', band: 'EXCELLING' },
+    { key: 'CT204-CCS3205', programmeCode: 'CT204', unitCode: 'CCS 3205', yearOfStudy: 2, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-103', band: 'AVERAGE' },
+    { key: 'CT204-CDS3301', programmeCode: 'CT204', unitCode: 'CDS 3301', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
+    { key: 'CT204-CCS3301', programmeCode: 'CT204', unitCode: 'CCS 3301', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-108', band: 'EXCELLING' },
+    { key: 'CT204-CCS3402', programmeCode: 'CT204', unitCode: 'CCS 3402', yearOfStudy: 4, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-102', band: 'EXCELLING' },
+    { key: 'CT204-CCS3401', programmeCode: 'CT204', unitCode: 'CCS 3401', yearOfStudy: 4, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+
+    // 5. B.Sc. Computer Security and Forensics (CT206)
+    { key: 'CT206-CCS3101', programmeCode: 'CT206', unitCode: 'CCS 3101', yearOfStudy: 1, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+    { key: 'CT206-CCS3104', programmeCode: 'CT206', unitCode: 'CCS 3104', yearOfStudy: 1, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-109', band: 'AVERAGE' },
+    { key: 'CT206-CCS3201', programmeCode: 'CT206', unitCode: 'CCS 3201', yearOfStudy: 2, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-106', band: 'AVERAGE' },
+    { key: 'CT206-CCS3206', programmeCode: 'CT206', unitCode: 'CCS 3206', yearOfStudy: 2, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-105', band: 'EXCELLING' },
+    { key: 'CT206-CSF3302', programmeCode: 'CT206', unitCode: 'CSF 3302', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+    { key: 'CT206-CSF3305', programmeCode: 'CT206', unitCode: 'CSF 3305', yearOfStudy: 3, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-109', band: 'AVERAGE' },
+    { key: 'CT206-CCS3304', programmeCode: 'CT206', unitCode: 'CCS 3304', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-103', band: 'EXCELLING' },
+    { key: 'CT206-CCS3307', programmeCode: 'CT206', unitCode: 'CCS 3307', yearOfStudy: 3, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-107', band: 'AVERAGE' },
+    { key: 'CT206-CCS3401', programmeCode: 'CT206', unitCode: 'CCS 3401', yearOfStudy: 4, semesterId: semester1.id, lecturerStaff: 'MUST-LEC-101', band: 'EXCELLING' },
+    { key: 'CT206-CCS3403', programmeCode: 'CT206', unitCode: 'CCS 3403', yearOfStudy: 4, semesterId: semester2.id, lecturerStaff: 'MUST-LEC-110', band: 'EXCELLING' },
 
     // =====================================================================
     // SCHOOL OF ENGINEERING AND ARCHITECTURE (SEA)
@@ -2186,7 +2552,9 @@ async function main() {
     { id: string; programmeId: string; unitId: string; unitCode: string; yearOfStudy: number; spec: OfferingSpec }
   >();
 
-  for (const spec of offeringSpecs) {
+  console.log(`[seed] Seeding ${offeringSpecs.length} programme unit offerings & lecturer assignments...`);
+  for (let i = 0; i < offeringSpecs.length; i += 10) {
+    await Promise.all(offeringSpecs.slice(i, i + 10).map(async (spec) => {
     const prog = programmesByCode.get(spec.programmeCode)!;
     const unit = unitsByCode.get(spec.unitCode)!;
     const schoolCod = codBySchoolId.get(prog.schoolId)!;
@@ -2281,6 +2649,7 @@ async function main() {
         });
       }
     }
+    }));
   }
 
   // 10. Real MUST Students across ALL 5 schools & 14 courses (ACTIVE + CONFIRMED units)
@@ -2291,68 +2660,86 @@ async function main() {
     phone: string;
     programmeCode: string;
     yearOfStudy: number;
+    semester?: number;
     leadershipRole: StudentLeadershipRole | null;
   }
 
+  const sciCohortGenerator = (): StudentSpec[] => {
+    const programmes = [
+      { code: 'CT201', prefix: 108, phonePrefix: '201' },
+      { code: 'CT202', prefix: 109, phonePrefix: '202' },
+      { code: 'CT203', prefix: 110, phonePrefix: '203' },
+      { code: 'CT204', prefix: 111, phonePrefix: '204' },
+      { code: 'CT206', prefix: 112, phonePrefix: '206' },
+    ];
+    const givenNames = [
+      'Brian', 'Faith', 'Dennis', 'Mercy', 'Kevin', 'Esther',
+      'Victor', 'Grace', 'Collins', 'Sharon', 'Ian', 'Lydia',
+      'Samuel', 'Beatrice', 'Daniel', 'Cynthia', 'Patrick', 'Irene',
+      'George', 'Purity', 'Alex', 'Joan', 'Eric', 'Naomi',
+      'Emmanuel', 'Brenda', 'Kelvin', 'Abigael', 'Martin', 'Doreen',
+      'Victorine', 'Caroline', 'Moses', 'Gloria', 'Hellen', 'David',
+      'Lilian', 'Josephine', 'Evans', 'Winnie', 'Allan', 'Millicent',
+      'Stephen', 'Joyce', 'Nancy', 'Rosemary', 'Francis', 'Agnes',
+      'Edwin', 'Annastacia', 'Priscilla', 'Anthony', 'Evelyn', 'Ruth',
+      'Pauline', 'Kenneth', 'Stella', 'Lawrence', 'Diana', 'Simon',
+    ];
+    const familyNames = [
+      'Mungai', 'Mwangi', 'Nzioka', 'Korir', 'Ochieng', 'Kamau',
+      'Kosgei', 'Kathure', 'Bett', 'Odhiambo', 'Githae', 'Onsongo',
+      'Njeru', 'Gitonga', 'Kobia', 'Maina', 'Wekesa', 'Mutembei',
+      'Onyango', 'Muriuki', 'Ndungu', 'Ruto', 'Musyoka', 'Kariuki',
+      'Tanui', 'Owino', 'Kaaria', 'Langat', 'Wachira', 'Mugambi',
+      'Ombati', 'Sang', 'Ngugi', 'Wafula', 'Kirimi', 'Thuo',
+      'Macharia', 'Okoth', 'Murithi', 'Kinyanjui', 'Cheruiyot', 'Otieno',
+      'Kyalo', 'Ouma', 'Kilonzo', 'Rotich', 'Ngeno', 'Muli',
+      'Githinji', 'Yegon', 'Ndambuki', 'Waweru', 'Bii', 'Simiyu',
+      'Bundi', 'Njuguna', 'Oloo', 'Koech', 'Mbugua', 'Towett',
+    ];
+    const intakeByYear: Record<number, string> = { 1: '26', 2: '25', 3: '23', 4: '22' };
+    const generated: StudentSpec[] = [];
+
+    programmes.forEach((prog, pIdx) => {
+      for (let year = 1; year <= 4; year += 1) {
+        // 6 students per year (Years 1, 2, 3, 4) = 24 students per SCI programme (>= 20)
+        // 3 in Semester 1 (including CLASS_REP) + 3 in Semester 2 (including CLASS_REP_ASSISTANT)
+        for (let slot = 1; slot <= 6; slot += 1) {
+          const semester = slot <= 3 ? 1 : 2;
+          const leadershipRole: StudentLeadershipRole | null =
+            slot === 1 || slot === 4
+              ? StudentLeadershipRole.CLASS_REP
+              : slot === 2 || slot === 5
+                ? StudentLeadershipRole.CLASS_REP_ASSISTANT
+                : null;
+          const seq = year * 100 + slot;
+          const regNo = `${prog.code}/${prog.prefix}${String(seq).padStart(3, '0')}/${intakeByYear[year]}`;
+          const nameSeed = pIdx * 29 + year * 7 + slot;
+          const first = givenNames[nameSeed % givenNames.length];
+          const middle = givenNames[(nameSeed * 3 + 5) % givenNames.length];
+          const last = familyNames[(nameSeed * 5 + 11) % familyNames.length];
+          const fullName = `${first} ${middle} ${last}`;
+          const email = `${first.toLowerCase()}.${last.toLowerCase()}.${prog.code.toLowerCase()}y${year}s${slot}@students.must.ac.ke`;
+          const phone = `+2547${prog.phonePrefix}${year}${String(slot).padStart(4, '0')}`;
+
+          generated.push({
+            regNo,
+            fullName,
+            email,
+            phone,
+            programmeCode: prog.code,
+            yearOfStudy: year,
+            semester,
+            leadershipRole,
+          });
+        }
+      }
+    });
+
+    return generated;
+  };
+
   const studentSpecs: StudentSpec[] = [
-    // =====================================================================
-    // SCHOOL OF COMPUTING AND INFORMATICS (SCI — 38 students)
-    // =====================================================================
-    // CT201 Year 3 (8 students)
-    { regNo: 'CT201/108421/23', fullName: 'Brian Mungai', email: 'brian.mungai@students.must.ac.ke', phone: '+254711201001', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT201/108422/23', fullName: 'Faith Wanjiku Mwangi', email: 'faith.mwangi@students.must.ac.ke', phone: '+254711201002', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP_ASSISTANT },
-    { regNo: 'CT201/108423/23', fullName: 'Dennis Mutua Nzioka', email: 'dennis.nzioka@students.must.ac.ke', phone: '+254711201003', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT201/108424/23', fullName: 'Mercy Chepkoech Korir', email: 'mercy.korir@students.must.ac.ke', phone: '+254711201004', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT201/108425/23', fullName: 'Kevin Otieno Ochieng', email: 'kevin.ochieng@students.must.ac.ke', phone: '+254711201005', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT201/108426/23', fullName: 'Esther Nyambura Kamau', email: 'esther.kamau@students.must.ac.ke', phone: '+254711201006', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT201/108427/23', fullName: 'Victor Kiprop Kosgei', email: 'victor.kosgei@students.must.ac.ke', phone: '+254711201007', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT201/108428/23', fullName: 'Grace Mwendwa Kathure', email: 'grace.kathure@students.must.ac.ke', phone: '+254711201008', programmeCode: 'CT201', yearOfStudy: 3, leadershipRole: null },
-
-    // CT201 Year 2 (6 students)
-    { regNo: 'CT201/112301/24', fullName: 'Collins Kipchumba Bett', email: 'collins.bett@students.must.ac.ke', phone: '+254711201101', programmeCode: 'CT201', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT201/112302/24', fullName: 'Sharon Akinyi Odhiambo', email: 'sharon.odhiambo@students.must.ac.ke', phone: '+254711201102', programmeCode: 'CT201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT201/112303/24', fullName: 'Ian Karanja Githae', email: 'ian.githae@students.must.ac.ke', phone: '+254711201103', programmeCode: 'CT201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT201/112304/24', fullName: 'Lydia Moraa Onsongo', email: 'lydia.onsongo@students.must.ac.ke', phone: '+254711201104', programmeCode: 'CT201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT201/112305/24', fullName: 'Samuel Muriithi Njeru', email: 'samuel.njeru@students.must.ac.ke', phone: '+254711201105', programmeCode: 'CT201', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT201/112306/24', fullName: 'Beatrice Makena Gitonga', email: 'beatrice.gitonga@students.must.ac.ke', phone: '+254711201106', programmeCode: 'CT201', yearOfStudy: 2, leadershipRole: null },
-
-    // CT202 Year 3 (6 students)
-    { regNo: 'CT203/109114/23', fullName: 'Daniel Mwenda Kobia', email: 'daniel.kobia@students.must.ac.ke', phone: '+254711202001', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT203/109115/23', fullName: 'Cynthia Njeri Maina', email: 'cynthia.maina@students.must.ac.ke', phone: '+254711202002', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT203/109116/23', fullName: 'Patrick Barasa Wekesa', email: 'patrick.wekesa@students.must.ac.ke', phone: '+254711202003', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT203/109117/23', fullName: 'Irene Nkirote Mutembei', email: 'irene.mutembei@students.must.ac.ke', phone: '+254711202004', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT203/109118/23', fullName: 'George Omondi Onyango', email: 'george.onyango@students.must.ac.ke', phone: '+254711202005', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT203/109119/23', fullName: 'Purity Mukami Muriuki', email: 'purity.muriuki@students.must.ac.ke', phone: '+254711202006', programmeCode: 'CT203', yearOfStudy: 3, leadershipRole: null },
-
-    // CT202 Year 2 (4 students)
-    { regNo: 'CT203/113401/24', fullName: 'Alex Kimani Ndungu', email: 'alex.ndungu@students.must.ac.ke', phone: '+254711202101', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT203/113402/24', fullName: 'Joan Jepkorir Ruto', email: 'joan.ruto@students.must.ac.ke', phone: '+254711202102', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT203/113403/24', fullName: 'Eric Wambua Musyoka', email: 'eric.musyoka@students.must.ac.ke', phone: '+254711202103', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT203/113404/24', fullName: 'Naomi Wairimu Kariuki', email: 'naomi.kariuki@students.must.ac.ke', phone: '+254711202104', programmeCode: 'CT203', yearOfStudy: 2, leadershipRole: null },
-
-    // CT203 Year 3 (6 students)
-    { regNo: 'CT206/110205/23', fullName: 'Emmanuel Kiplagat Tanui', email: 'emmanuel.tanui@students.must.ac.ke', phone: '+254711203001', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT206/110206/23', fullName: 'Brenda Auma Owino', email: 'brenda.owino@students.must.ac.ke', phone: '+254711203002', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP_ASSISTANT },
-    { regNo: 'CT206/110207/23', fullName: 'Kelvin Mutethia Kaaria', email: 'kelvin.kaaria@students.must.ac.ke', phone: '+254711203003', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT206/110208/23', fullName: 'Abigael Chebet Langat', email: 'abigael.langat@students.must.ac.ke', phone: '+254711203004', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT206/110209/23', fullName: 'Martin Gichuki Wachira', email: 'martin.wachira@students.must.ac.ke', phone: '+254711203005', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT206/110210/23', fullName: 'Doreen Kendi Mugambi', email: 'doreen.mugambi@students.must.ac.ke', phone: '+254711203006', programmeCode: 'CT206', yearOfStudy: 3, leadershipRole: null },
-
-    // CT204 Year 3 (5 students)
-    { regNo: 'CT204/111310/23', fullName: 'Victorine Nyaboke Ombati', email: 'victorine.ombati@students.must.ac.ke', phone: '+254711204001', programmeCode: 'CT204', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT204/111311/23', fullName: 'Brian Kiprono Sang', email: 'brian.sang@students.must.ac.ke', phone: '+254711204002', programmeCode: 'CT204', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT204/111312/23', fullName: 'Caroline Muthoni Ngugi', email: 'caroline.ngugi@students.must.ac.ke', phone: '+254711204003', programmeCode: 'CT204', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT204/111313/23', fullName: 'Moses Simiyu Wafula', email: 'moses.wafula@students.must.ac.ke', phone: '+254711204004', programmeCode: 'CT204', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT204/111314/23', fullName: 'Gloria Makena Kirimi', email: 'gloria.kirimi@students.must.ac.ke', phone: '+254711204005', programmeCode: 'CT204', yearOfStudy: 3, leadershipRole: null },
-
-    // CT205 Year 2 & Year 3 (7 students)
-    { regNo: 'CT202/114501/24', fullName: 'Kelvin Mwangi Thuo', email: 'kelvin.thuo@students.must.ac.ke', phone: '+254711205001', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT202/114502/24', fullName: 'Hellen Nduta Macharia', email: 'hellen.macharia@students.must.ac.ke', phone: '+254711205002', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT202/114503/24', fullName: 'David Odhiambo Okoth', email: 'david.okoth@students.must.ac.ke', phone: '+254711205003', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT202/114504/24', fullName: 'Lilian Kanana Murithi', email: 'lilian.murithi@students.must.ac.ke', phone: '+254711205004', programmeCode: 'CT202', yearOfStudy: 2, leadershipRole: null },
-    { regNo: 'CT202/109501/23', fullName: 'Josephine Muthoni Kinyanjui', email: 'josephine.kinyanjui@students.must.ac.ke', phone: '+254711205101', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: StudentLeadershipRole.CLASS_REP },
-    { regNo: 'CT202/109502/23', fullName: 'Evans Kiprop Cheruiyot', email: 'evans.cheruiyot@students.must.ac.ke', phone: '+254711205102', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
-    { regNo: 'CT202/109503/23', fullName: 'Winnie Achieng Otieno', email: 'winnie.otieno@students.must.ac.ke', phone: '+254711205103', programmeCode: 'CT202', yearOfStudy: 3, leadershipRole: null },
+    ...sciCohortGenerator(),
 
     // =====================================================================
     // SCHOOL OF ENGINEERING AND ARCHITECTURE (SEA — 16 students)
@@ -2435,12 +2822,60 @@ async function main() {
     { regNo: 'NS201/108203/23', fullName: 'Rebecca Jepkorir Chelimo', email: 'rebecca.chelimo@students.must.ac.ke', phone: '+254711602103', programmeCode: 'NS201', yearOfStudy: 3, leadershipRole: null },
   ];
 
+  const validSeedStudentEmails = new Set(studentSpecs.map((s) => s.email));
+  const existingSeedStudentUsers = await prisma.user.findMany({
+    where: {
+      institutionId: institution.id,
+      role: Role.STUDENT,
+      email: { endsWith: '@students.must.ac.ke' },
+    },
+    select: { id: true, email: true },
+  });
+  const staleSeedStudentIds = existingSeedStudentUsers
+    .filter((u) => !validSeedStudentEmails.has(u.email))
+    .map((u) => u.id);
+  if (staleSeedStudentIds.length > 0) {
+    await prisma.examAttempt.deleteMany({
+      where: { student: { userId: { in: staleSeedStudentIds } } },
+    });
+    await prisma.studentUnitEnrollment.deleteMany({
+      where: { student: { userId: { in: staleSeedStudentIds } } },
+    });
+    await prisma.user.deleteMany({ where: { id: { in: staleSeedStudentIds } } });
+  }
+
+  // Clear all existing leadership roles in the database before reassigning cohorts
+  await prisma.$executeRawUnsafe(
+    'UPDATE "StudentProfile" SET "leadershipRole" = NULL WHERE "leadershipRole" IS NOT NULL',
+  );
+
+  // Deduplicate leadership roles using the exact DB unique index tuple:
+  // (schoolId, programmeId, academicYear=2026, semester, yearOfStudy, leadershipRole)
+  const assignedCohortLeaders = new Set<string>();
+  for (const s of studentSpecs) {
+    if (!s.leadershipRole) continue;
+    const prog = programmesByCode.get(s.programmeCode);
+    if (!prog) {
+      s.leadershipRole = null;
+      continue;
+    }
+    const sem = s.semester ?? 1;
+    const leaderKey = `${prog.schoolId}:${prog.id}:2026:S${sem}:Y${s.yearOfStudy}:${s.leadershipRole}`;
+    if (assignedCohortLeaders.has(leaderKey)) {
+      s.leadershipRole = null;
+    } else {
+      assignedCohortLeaders.add(leaderKey);
+    }
+  }
+
   const studentsByCohort = new Map<
     string,
     Array<{ id: string; userId: string; regNo: string; fullName: string }>
   >();
 
-  for (const s of studentSpecs) {
+  console.log(`[seed] Seeding ${studentSpecs.length} students & confirmed unit enrollments...`);
+  for (let i = 0; i < studentSpecs.length; i += 10) {
+    await Promise.all(studentSpecs.slice(i, i + 10).map(async (s) => {
     const prog = programmesByCode.get(s.programmeCode)!;
     const user = await safeUpsert(prisma.user, {
       where: { email: s.email },
@@ -2466,6 +2901,9 @@ async function main() {
       },
     });
 
+    const studentSemester = s.semester ?? 1;
+    const expectedSemesterId = studentSemester === 2 ? semester2.id : semester1.id;
+
     const studentProfile = await safeUpsert(prisma.studentProfile, {
       where: { userId: user.id },
       update: {
@@ -2474,7 +2912,7 @@ async function main() {
         programmeId: prog.id,
         yearOfStudy: s.yearOfStudy,
         academicYear: 2026,
-        semester: 1,
+        semester: studentSemester,
         leadershipRole: s.leadershipRole,
         unitConfirmationCompletedAt: new Date(),
       },
@@ -2486,13 +2924,13 @@ async function main() {
         programmeId: prog.id,
         yearOfStudy: s.yearOfStudy,
         academicYear: 2026,
-        semester: 1,
+        semester: studentSemester,
         leadershipRole: s.leadershipRole,
         unitConfirmationCompletedAt: new Date(),
       },
     });
 
-    const cohortKey = `${s.programmeCode}:Y${s.yearOfStudy}`;
+    const cohortKey = `${s.programmeCode}:Y${s.yearOfStudy}:S${studentSemester}`;
     const cohortList = studentsByCohort.get(cohortKey) ?? [];
     cohortList.push({
       id: studentProfile.id,
@@ -2502,9 +2940,13 @@ async function main() {
     });
     studentsByCohort.set(cohortKey, cohortList);
 
-    // Auto-confirm unit enrollments for all matching ProgrammeUnits
+    // Auto-confirm unit enrollments for all matching ProgrammeUnits (Programme + Year + Semester)
     for (const pu of programmeUnitsByKey.values()) {
-      if (pu.programmeId === prog.id && pu.yearOfStudy === s.yearOfStudy) {
+      if (
+        pu.programmeId === prog.id &&
+        pu.yearOfStudy === s.yearOfStudy &&
+        pu.spec.semesterId === expectedSemesterId
+      ) {
         await safeUpsert(prisma.studentUnitEnrollment, {
           where: {
             studentId_programmeUnitId: {
@@ -2526,6 +2968,7 @@ async function main() {
         });
       }
     }
+    }));
   }
 
   // 11. Completed & Graded Examinations across ALL 5 schools
@@ -2539,13 +2982,18 @@ async function main() {
   let completedExamsSeeded = 0;
   let gradedAttemptsSeeded = 0;
 
+  console.log('[seed] Seeding completed & graded examinations...');
   for (const [key, pu] of programmeUnitsByKey.entries()) {
     if (!pu.spec.lecturerStaff || pu.spec.band === 'UPCOMING_ONLY') continue;
+    if (completedExamsSeeded % 10 === 0) {
+      console.log(`[seed]   processed ${completedExamsSeeded} exams so far...`);
+    }
     const lecturer = lecturersByStaff.get(pu.spec.lecturerStaff)!;
     const templates = UNIT_QUESTION_BANKS[pu.unitCode] ?? [];
     if (!templates.length) continue;
 
-    const cohortKey = `${pu.spec.programmeCode}:Y${pu.yearOfStudy}`;
+    const puSemNum = pu.spec.semesterId === semester2.id ? 2 : 1;
+    const cohortKey = `${pu.spec.programmeCode}:Y${pu.yearOfStudy}:S${puSemNum}`;
     const cohortStudents = studentsByCohort.get(cohortKey) ?? [];
     if (!cohortStudents.length) continue;
 
