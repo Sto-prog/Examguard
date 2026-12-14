@@ -1979,7 +1979,6 @@ async function main() {
     where: { email: adminEmail },
     update: {
       fullName: 'MUST System Administrator',
-      passwordHash: adminPasswordHash,
       role: Role.ADMIN,
       status: AccountStatus.ACTIVE,
       institutionId: institution.id,
@@ -2000,12 +1999,12 @@ async function main() {
 
   // 3. Academic Year & Semesters (2026/2027)
   const now = new Date();
-  const yearStart = new Date(now.getFullYear(), 8, 1); // Sept 1
-  const yearEnd = new Date(now.getFullYear() + 1, 7, 31); // Aug 31
-  const sem1Start = new Date(now.getTime() - 75 * 24 * 60 * 60 * 1000);
-  const sem1End = new Date(now.getTime() + 45 * 24 * 60 * 60 * 1000);
-  const sem2Start = new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000);
-  const sem2End = new Date(now.getTime() + 180 * 24 * 60 * 60 * 1000);
+  const yearStart = new Date('2026-09-01T00:00:00.000Z');
+  const yearEnd = new Date('2027-08-31T23:59:59.999Z');
+  const sem1Start = new Date('2026-09-01T00:00:00.000Z');
+  const sem1End = new Date('2027-01-31T23:59:59.999Z');
+  const sem2Start = new Date('2027-02-01T00:00:00.000Z');
+  const sem2End = new Date('2027-06-30T23:59:59.999Z');
 
   await prisma.academicYear.updateMany({
     where: { institutionId: institution.id },
@@ -2701,14 +2700,14 @@ async function main() {
 
     programmes.forEach((prog, pIdx) => {
       for (let year = 1; year <= 4; year += 1) {
-        // 6 students per year (Years 1, 2, 3, 4) = 24 students per SCI programme (>= 20)
-        // 3 in Semester 1 (including CLASS_REP) + 3 in Semester 2 (including CLASS_REP_ASSISTANT)
+        // 6 students per year (one single class per programme year, currently in Semester 1)
+        // Strictly 1 CLASS_REP and 1 CLASS_REP_ASSISTANT per programme per year
         for (let slot = 1; slot <= 6; slot += 1) {
-          const semester = slot <= 3 ? 1 : 2;
+          const semester = 1;
           const leadershipRole: StudentLeadershipRole | null =
-            slot === 1 || slot === 4
+            slot === 1
               ? StudentLeadershipRole.CLASS_REP
-              : slot === 2 || slot === 5
+              : slot === 2
                 ? StudentLeadershipRole.CLASS_REP_ASSISTANT
                 : null;
           const seq = year * 100 + slot;
@@ -2822,7 +2821,9 @@ async function main() {
     { regNo: 'NS201/108203/23', fullName: 'Rebecca Jepkorir Chelimo', email: 'rebecca.chelimo@students.must.ac.ke', phone: '+254711602103', programmeCode: 'NS201', yearOfStudy: 3, leadershipRole: null },
   ];
 
-  const validSeedStudentEmails = new Set(studentSpecs.map((s) => s.email));
+  const validSeedStudentIds = new Set(
+    studentSpecs.map((s) => deterministicUuid(`user:stu:${s.regNo}`)),
+  );
   const existingSeedStudentUsers = await prisma.user.findMany({
     where: {
       institutionId: institution.id,
@@ -2831,8 +2832,9 @@ async function main() {
     },
     select: { id: true, email: true },
   });
+  // Only clean up legacy deterministic seed records, never manually registered students
   const staleSeedStudentIds = existingSeedStudentUsers
-    .filter((u) => !validSeedStudentEmails.has(u.email))
+    .filter((u) => !validSeedStudentIds.has(u.id) && /\.[a-z]+\.[a-z0-9]+y[1-4]s[1-6]@students\.must\.ac\.ke$/i.test(u.email))
     .map((u) => u.id);
   if (staleSeedStudentIds.length > 0) {
     await prisma.examAttempt.deleteMany({

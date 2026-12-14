@@ -33,58 +33,63 @@ export async function syncStudentProgression(prisma: PrismaClient, userId: strin
   if (!user || !user.student) return null;
 
   const profile = user.student as any;
-  const anchorDate = profile.updatedAt && new Date(profile.updatedAt) > new Date(user.createdAt)
-    ? profile.updatedAt
-    : user.createdAt;
-  const { yearOfStudy, semesterNumber } = computeProgressionFromCreatedAt(
-    anchorDate,
-    new Date(),
-    profile.yearOfStudy ?? 1,
-    profile.semester ?? 1,
+  const now = new Date();
+
+  const semesters = await (prisma as any).semester.findMany({
+    where: user.institutionId ? { academicYear: { institutionId: user.institutionId } } : undefined,
+    include: { academicYear: true },
+    orderBy: { startsAt: "asc" },
+  });
+
+  const calendarActiveSem = semesters.find(
+    (s: any) => s.startsAt && s.endsAt && new Date(s.startsAt) <= now && now <= new Date(s.endsAt),
   );
 
-  const semesters = await (prisma as any).semester.findMany();
-  const targetSem =
-    semesters.find((s: any) => {
-      const n = Number(s.number ?? s.semesterNumber ?? s.semNumber ?? s.term ?? s.order);
-      if (n === 1 || n === 2) return n === semesterNumber;
-      const label = String(s.code || s.name || s.title || "");
-      return semesterNumber === 2 ? /2|two|second|\bII\b/i.test(label) : !/2|two|second|\bII\b/i.test(label);
-    }) || semesters[0];
+  let yearOfStudy = Math.min(4, Math.max(1, Number(profile.yearOfStudy) || 1));
+  let semesterNumber = Number(profile.semester) === 2 ? 2 : 1;
+  let targetSem = calendarActiveSem ?? null;
+
+  if (calendarActiveSem) {
+    const label = String(calendarActiveSem.code || calendarActiveSem.name || calendarActiveSem.title || "");
+    semesterNumber = /2|two|second|\bII\b/i.test(label) ? 2 : 1;
+  } else {
+    const anchorDate =
+      profile.updatedAt && new Date(profile.updatedAt) > new Date(user.createdAt)
+        ? profile.updatedAt
+        : user.createdAt;
+    const computed = computeProgressionFromCreatedAt(anchorDate, now, yearOfStudy, semesterNumber);
+    yearOfStudy = computed.yearOfStudy;
+    semesterNumber = computed.semesterNumber;
+    targetSem =
+      semesters.find((s: any) => {
+        const label = String(s.code || s.name || s.title || "");
+        return semesterNumber === 2
+          ? /2|two|second|\bII\b/i.test(label)
+          : !/2|two|second|\bII\b/i.test(label);
+      }) || semesters[0];
+  }
 
   const targetSemId = targetSem?.id || null;
   const updateData: Record<string, any> = {};
-  if ("yearOfStudy" in profile && profile.yearOfStudy !== yearOfStudy) {
-    updateData.yearOfStudy = yearOfStudy;
-  }
+  if ("yearOfStudy" in profile && profile.yearOfStudy !== yearOfStudy) updateData.yearOfStudy = yearOfStudy;
   if ("semester" in profile && typeof profile.semester === "number" && profile.semester !== semesterNumber) {
     updateData.semester = semesterNumber;
   }
-  if ("semesterId" in profile && targetSemId && profile.semesterId !== targetSemId) {
-    updateData.semesterId = targetSemId;
-  }
+  if ("semesterId" in profile && targetSemId && profile.semesterId !== targetSemId) updateData.semesterId = targetSemId;
   if ("currentSemesterId" in profile && targetSemId && profile.currentSemesterId !== targetSemId) {
     updateData.currentSemesterId = targetSemId;
   }
 
   if (Object.keys(updateData).length > 0) {
-    await (prisma as any).studentProfile.update({
-      where: { id: profile.id },
-      data: updateData,
-    }).catch(() => {});
+    await (prisma as any).studentProfile.update({ where: { id: profile.id }, data: updateData }).catch(() => {});
   }
 
   if (profile.programmeId && targetSemId) {
     const validUnits = await (prisma as any).programmeUnit.findMany({
-      where: {
-        programmeId: profile.programmeId,
-        yearOfStudy,
-        semesterId: targetSemId,
-      },
+      where: { programmeId: profile.programmeId, yearOfStudy, semesterId: targetSemId },
       include: { unit: true },
     });
     const validIds = new Set(validUnits.map((u: any) => u.id));
-
     const currentEnrollments = await (prisma as any).studentUnitEnrollment.findMany({
       where: { studentId: profile.id },
     });
@@ -102,10 +107,7 @@ export async function syncStudentProgression(prisma: PrismaClient, userId: strin
       if (!kept.has(pu.id)) {
         await (prisma as any).studentUnitEnrollment
           .create({
-            data: {
-              studentId: profile.id,
-              programmeUnitId: pu.id,
-            },
+            data: { studentId: profile.id, programmeUnitId: pu.id, status: "CONFIRMED", confirmedAt: new Date() },
           })
           .catch(() => {});
       }
